@@ -96,9 +96,53 @@
     #finDetailHistory table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px;}
     #finDetailHistory th,#finDetailHistory td{border-bottom:1px solid #e2e8f0;padding:6px 8px;text-align:left;vertical-align:top;}
     #finDetailHistory th{color:#64748b;font-weight:700;background:#f8fafc;}
+    #finTopLoader{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none;background:rgba(99,102,241,.12);}
+    #finTopLoader.fin-on{opacity:1;}
+    #finTopLoader::before{content:'';position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,#818cf8,#34d399,transparent);animation:finSlide 1.1s ease-in-out infinite;}
+    @keyframes finSlide{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
+    #finSyncChip{position:fixed;left:16px;bottom:16px;z-index:70;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#0f172a;color:#e2e8f0;font-size:11px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.25);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;}
+    #finSyncChip.fin-on{opacity:1;transform:none;}
+    .fin-ring{width:12px;height:12px;border-radius:50%;border:2px solid rgba(165,180,252,.35);border-top-color:#a5b4fc;animation:finSpin .7s linear infinite;}
+    .fin-spin{animation:finSpin .8s linear infinite;}
+    @keyframes finSpin{to{transform:rotate(360deg)}}
+    .fin-skel{height:12px;border-radius:6px;background:linear-gradient(90deg,#eef2f7 25%,#f8fafc 50%,#eef2f7 75%);background-size:200% 100%;animation:finShimmer 1.2s linear infinite;}
+    @keyframes finShimmer{to{background-position:-200% 0}}
+    .fin-saving{position:relative;}
+    .fin-saving > *{opacity:.45;pointer-events:none;}
+    .fin-saving::after{content:'';position:absolute;right:6px;top:50%;width:12px;height:12px;margin-top:-6px;border:2px solid #c7d2fe;border-top-color:#4f46e5;border-radius:50%;animation:finSpin .7s linear infinite;}
+    .fin-saved{animation:finFlash 1.4s ease-out;}
+    @keyframes finFlash{0%{background:#d1fae5}100%{background:transparent}}
+    select.fin-inline[data-fin-field="estado"]{min-width:190px;}
+    .fin-estado{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap;}
+    .fin-cell-btn{width:100%;text-align:right;border-radius:7px;padding:3px 6px;border:1px dashed transparent;font:inherit;color:inherit;cursor:text;}
+    .fin-cell-btn:hover,.fin-cell-btn:focus-visible{border-color:#a5b4fc;background:#eef2ff;outline:none;}
+    .fin-orig{font-size:7px;vertical-align:super;margin-left:3px;color:#6366f1;}
+    .fin-obs{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;transition:background .15s,color .15s;}
+    .fin-obs-on{color:#4f46e5;}
+    .fin-obs-on:hover,.fin-obs-on:focus-visible{background:#eef2ff;outline:none;}
+    .fin-obs-empty{color:transparent;}
+    tr:hover .fin-obs-empty,.fin-obs-empty:focus-visible{color:#cbd5e1;outline:none;}
+    .fin-obs-empty:hover{color:#6366f1;background:#eef2ff;}
+    .fin-compras-box{width:16px;height:16px;accent-color:#059669;cursor:pointer;}
+    .fin-compras-box:disabled{cursor:not-allowed;opacity:.35;}
+    #finTip{position:fixed;z-index:80;max-width:320px;padding:8px 10px;border-radius:10px;background:#0f172a;color:#f1f5f9;font-size:11px;line-height:1.45;white-space:pre-wrap;box-shadow:0 10px 28px rgba(15,23,42,.28);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;pointer-events:none;top:-999px;left:-999px;}
+    #finTip.fin-on{opacity:1;transform:none;}
+    #finPop{position:fixed;z-index:75;width:300px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.20);padding:12px;font-size:12px;color:#334155;animation:finPopIn .14s ease-out;}
+    @keyframes finPopIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    .fin-seg{display:flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:3px;}
+    .fin-seg label{flex:1;}
+    .fin-seg input{position:absolute;opacity:0;pointer-events:none;}
+    .fin-seg span{display:block;text-align:center;padding:5px 0;border-radius:7px;font-weight:700;font-size:11px;color:#64748b;cursor:pointer;}
+    .fin-seg input:checked + span{background:#fff;color:#4338ca;box-shadow:0 1px 3px rgba(15,23,42,.12);}
+    .fin-seg input:focus-visible + span{outline:2px solid #6366f1;}
+    @media (prefers-reduced-motion: reduce){#finTopLoader::before,.fin-ring,.fin-spin,.fin-skel,.fin-saving::after,.fin-saved,#finPop{animation:none;}}
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 relative">
+  <div id="finTopLoader" aria-hidden="true"></div>
+  <div id="finSyncChip" role="status" aria-live="polite"><span class="fin-ring"></span><span id="finSyncChipText">Sincronizando…</span></div>
+  <div id="finTip" role="tooltip"></div>
+  <div id="finPop" class="hidden" role="dialog" aria-label="Edición rápida"></div>
 
   <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,7 +181,7 @@
           <button onclick="document.getElementById('finnegansManualModal').classList.remove('hidden')" class="bg-slate-800 text-white text-xs rounded-xl px-3 py-2">Ayuda</button>
           <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center space-x-1.5 shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-            <span class="hidden sm:inline">Exportar Excel (14 Cols)</span>
+            <span class="hidden sm:inline">Exportar Excel</span>
           </button>
 
           <!-- Acceso de Compradores Protegido -->
@@ -172,18 +216,18 @@
             <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
             <span>Indicadores & Métricas</span>
           </button>
+        </div>
 
-          <!-- Acceso a Cargar Reportes Finnegans (Protegido) -->
-          <button onclick="requestAdminAccess('import')" class="px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1.5 text-slate-300 hover:text-white hover:bg-slate-800 text-xs">
+        <div class="flex items-center gap-2">
+          <div id="adminBadgeUnlocked" class="hidden items-center space-x-1.5 text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded-lg text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Modo Edición Habilitado</span>
+            <button onclick="lockAdminMode()" class="text-[10px] underline ml-2 text-slate-300 hover:text-white">Bloquear</button>
+          </div>
+          <button onclick="requestAdminAccess('import')" class="px-3 py-1.5 rounded-lg font-semibold transition flex items-center space-x-1.5 text-amber-100 bg-slate-800/80 border border-slate-700 hover:text-white hover:bg-slate-700 text-xs">
             <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
             <span>Cargar Reportes 🔒</span>
           </button>
-        </div>
-
-        <div id="adminBadgeUnlocked" class="hidden items-center space-x-1.5 text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded-lg text-xs font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Modo Edición Habilitado</span>
-          <button onclick="lockAdminMode()" class="text-[10px] underline ml-2 text-slate-300 hover:text-white">Bloquear</button>
         </div>
       </nav>
     </div>
@@ -306,9 +350,6 @@
 
             <select id="filterEstado" onchange="renderTable()" class="text-xs rounded-xl border border-slate-300 py-1 px-2 bg-white text-slate-700">
               <option value="">Todos los Estados</option>
-              <option value="Pendiente">Pendiente</option>
-              <option value="Aprobado">Aprobado</option>
-              <option value="En espera">En espera</option>
             </select>
 
             <select id="filterAlerta" onchange="renderTable()" class="text-xs rounded-xl border border-slate-300 py-1 px-2 bg-white text-slate-700">
@@ -325,7 +366,7 @@
 
         <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1.5 border-t border-slate-100">
           <span id="activeFilterBadge" class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-medium">Filtrando: Todo el Histórico</span>
-          <span class="text-slate-400">Activas hasta que Estado sea Aprobado y Compras sea Verdadero. Solo entonces pasan a Compras Realizadas.</span>
+          <span class="text-slate-400">Activas hasta que la compra se marque como finalizada (requiere un estado que la habilite, por ejemplo Aprobado).</span>
         </div>
       </div>
 
@@ -347,11 +388,8 @@
           <option value="Intermedio">Intermedio</option>
         </select>
         <select id="finBulkComprador" class="rounded-lg text-slate-900 px-2 py-1.5"></select>
-        <select id="finBulkEstado" class="rounded-lg text-slate-900 px-2 py-1.5" onchange="document.getElementById('finBulkSemana').classList.toggle('hidden', this.value !== 'En espera')">
+        <select id="finBulkEstado" class="rounded-lg text-slate-900 px-2 py-1.5" onchange="document.getElementById('finBulkSemana').classList.toggle('hidden', !finRequiereSemana(this.value))">
           <option value="__keep">Estado: sin cambio</option>
-          <option value="Pendiente">Pendiente</option>
-          <option value="Aprobado">Aprobado</option>
-          <option value="En espera">En espera</option>
         </select>
         <input id="finBulkSemana" class="hidden rounded-lg text-slate-900 px-2 py-1.5 w-24" placeholder="yyyy-ss" aria-label="Semana de reprogramación">
         <input id="finBulkResponsable" list="finResponsablesList" class="rounded-lg text-slate-900 px-2 py-1.5 w-48" placeholder="Responsable: sin cambio" aria-label="Responsable pedido">
@@ -419,12 +457,18 @@
                   <div class="flex items-center space-x-1"><span>Reprogramacion</span><span id="sortIcon_reprogramacion">↕</span></div>
                 </th>
                 <th class="p-2.5 whitespace-nowrap text-center w-[80px]">Acción</th>
+                <th onclick="handleSort('nombreUsuarioAlta')" class="p-2.5 whitespace-nowrap th-sortable w-[160px]">
+                  <div class="flex items-center space-x-1"><span>Usuario pedido</span><span id="sortIcon_nombreUsuarioAlta">↕</span></div>
+                </th>
+                <th class="p-2.5 whitespace-nowrap text-center w-[80px]" title="Compras (Marcar como compra finalizada)">Compras</th>
+                <th class="p-2.5 whitespace-nowrap text-center w-[52px]" title="Observaciones">Obs.</th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700">
               <tr>
-                <td colspan="14" class="p-8 text-center text-slate-400">
-                  <p class="font-medium text-slate-600">Conectando con Google Sheets...</p>
+                <td colspan="17" class="p-4 text-center text-slate-400">
+                  <div class="space-y-3 text-left"><div class="fin-skel" style="width:92%"></div><div class="fin-skel" style="width:78%"></div><div class="fin-skel" style="width:85%"></div><div class="fin-skel" style="width:64%"></div><div class="fin-skel" style="width:88%"></div></div>
+                  <p class="font-medium text-slate-500 mt-3 text-[11px]">Conectando con Google Sheets...</p>
                 </td>
               </tr>
             </tbody>
@@ -732,11 +776,35 @@
         </button>
         <button id="subTabBtnUsers" onclick="switchAdminSubTab('users')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Mapeo de Usuarios (Hoja USUARIO)</button>
         <button id="subTabBtnRates" onclick="switchAdminSubTab('rates')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Cotizaciones Diarias ($ ARS)</button>
+        <button id="subTabBtnEstados" onclick="switchAdminSubTab('estados')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Estados</button>
         <button id="subTabBtnSecurity" onclick="switchAdminSubTab('security')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Google Sheets & Seguridad</button>
       </div>
 
       <div class="flex-grow overflow-y-auto pt-4 pr-1">
         
+        <div id="subTabEstadosContainer" class="hidden space-y-4 text-xs">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">Estados de aprobación</h4>
+              <p class="text-slate-500 max-w-2xl mt-1">El Estado lo decide un responsable; no viene de Finnegans. Las PC nuevas toman el estado <b>por defecto</b>. Solo los estados que <b>habilitan la compra</b> permiten marcar Compras y pasar a Compras Realizadas. Los que <b>exigen semana</b> piden la semana de reprogramación yyyy-ss.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="finResetEstadosDraft()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">Descartar cambios</button>
+              <button type="button" id="finAddEstadoBtn" onclick="finAddEstadoRow()" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold disabled:opacity-50">+ Agregar estado</button>
+              <button type="button" id="finSaveEstadosBtn" onclick="finSaveEstados()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold disabled:opacity-50">Guardar estados</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide">
+                <tr><th class="p-2">Orden</th><th class="p-2">Nombre</th><th class="p-2">Color</th><th class="p-2 text-center">Por defecto</th><th class="p-2 text-center">Habilita compra</th><th class="p-2 text-center">Exige semana</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
+              </thead>
+              <tbody id="finEstadosBody"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500">Renombrar un estado actualiza las PC que lo tienen. No se puede quitar un estado en uso: reasigná esas PC primero con la edición masiva.</p>
+        </div>
+
         <!-- SUB-PESTAÑA 1: EDICIÓN DE COMPROBANTES -->
         <div id="subTabOrdersContainer" class="space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -785,7 +853,7 @@
                       <span id="adminFormSemana" class="font-mono text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold">2026-02</span>
                     </div>
                     <p id="adminFormDesc" class="text-xs text-slate-600 mt-1 line-clamp-1">Descripción de la orden...</p>
-                    <div class="flex flex-wrap items-center gap-2 mt-1"><p id="adminFinnegansAuth" class="text-[11px] text-slate-500">Finnegans: autorización no informada</p><button type="button" id="btnUsarSugerenciaFinnegans" onclick="aplicarSugerenciaEstadoFinnegans()" class="hidden text-[10px] rounded-lg px-2 py-1 border border-indigo-200 bg-indigo-50 text-indigo-700">Usar sugerencia</button></div>
+                    <div class="flex flex-wrap items-center gap-2 mt-1"><p id="adminFinnegansAuth" class="text-[11px] text-slate-500">Finnegans: autorización no informada</p><button type="button" id="btnUsarSugerenciaFinnegans" onclick="aplicarSugerenciaEstadoFinnegans()" class="hidden fin-never text-[10px] rounded-lg px-2 py-1 border border-indigo-200 bg-indigo-50 text-indigo-700">Usar sugerencia</button></div>
                   </div>
                   <div class="text-right text-xs">
                     <span class="text-slate-400 block text-[10px]">Fecha Pedido:</span>
@@ -869,11 +937,7 @@
 
                   <div>
                     <label class="block font-semibold text-slate-700 mb-1">Estado</label>
-                    <select id="adminInputEstado" onchange="toggleAdminSemanaReprog()" class="w-full rounded-xl border border-slate-300 p-2 bg-white">
-                      <option value="Pendiente">Pendiente</option>
-                      <option value="Aprobado">Aprobado</option>
-                      <option value="En espera">En espera</option>
-                    </select>
+                    <select id="adminInputEstado" onchange="toggleAdminSemanaReprog()" class="w-full rounded-xl border border-slate-300 p-2 bg-white"></select>
                   </div>
 
                   <p class="text-[11px] text-slate-500">La autorización en Finnegans es orientativa; el Estado es una decisión manual del equipo de Compras.</p>
@@ -883,6 +947,10 @@
                       <input type="checkbox" id="adminInputCompras" class="w-5 h-5 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
                       <span class="font-bold text-slate-700 text-xs">Compras (Marcar como compra finalizada)</span>
                     </label>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1" for="adminInputObservaciones">Observaciones</label>
+                    <textarea id="adminInputObservaciones" maxlength="1000" rows="3" class="w-full rounded-xl border border-slate-300 p-2 bg-white outline-none text-xs" placeholder="Notas internas de Compras para esta PC"></textarea>
                   </div>
 
 
@@ -1098,7 +1166,8 @@
     <section><h3 class="font-bold">Programación PC (Activas)</h3><p>Pedidos pendientes, aprobados sin compra finalizada o en espera. Podés buscar por número, comprador, unidad y responsable, filtrar por semana, estado y prioridad, y ordenar por encabezados. El Nro de PC queda fijo al desplazarte horizontalmente.</p></section>
     <section><h3 class="font-bold">Organizar columnas</h3><p>Elegí un campo y movelo a izquierda/derecha desde el control sobre la tabla. El cambio afecta únicamente la vista de este navegador, no las columnas de Google Sheets. El número de PC permanece fijo.</p></section>
     <section><h3 class="font-bold">Edición y seguridad</h3><p>Ingresá al modo administrador con la contraseña habilitada por Apps Script. Seleccioná Editar en la PC. Prioridad admite Urgente, Alta o Intermedio; Comprador se elige de los activos. Guardar espera confirmación del servidor y vuelve a cargar la base.</p></section>
-    <section><h3 class="font-bold">Estado y autorización</h3><p>Solo para PCs nuevas: Gestionar Pedido de Compra en master autorizaciones implica Aprobado; Pendiente de Autorización implica Pendiente. Una PC existente preserva su estado manual. En espera exige semana yyyy-ss. Solo Estado Aprobado + Compras verdadero pasa a Compras Realizadas.</p></section>
+    <section><h3 class="font-bold">Estado de aprobación</h3><p>El Estado no viene de Finnegans: lo asigna un responsable. Toda PC nueva entra como Pendiente de Aprobación y luego puede pasar a Aprobado, En stand by o Rechazado. La lista se modifica en Panel de Gestión → Estados (agregar, quitar, renombrar, color, si habilita la compra y si exige semana). En stand by pide la semana yyyy-ss. La actividad de autorización de Finnegans se muestra solo como referencia.</p></section>
+    <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador y Estado (desplegables); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
     <section><h3 class="font-bold">Presupuestos en USD o ARS</h3><p>El usuario ingresa moneda original, importe manual y fecha de presupuesto. El sistema busca la cotización oficial de venta en esa fecha o la última disponible anterior, y calcula la otra moneda. Nunca confundir fecha del pedido con fecha del presupuesto. Si no se obtiene una cotización verificable, no debe guardarse la conversión.</p></section>
     <section><h3 class="font-bold">Cargar reportes y reprocesar</h3><p>Los archivos de Finnegans se consolidan en master PC y master autorizaciones sin duplicar ítems. Reprocesar masters reconstruye los datos automáticos en Programacion PC, manteniendo íntegramente los campos de tratamiento manual existentes.</p></section>
     <section><h3 class="font-bold">Indicadores y compras realizadas</h3><p>Indicadores muestra cantidad y presupuesto por unidad, comprador y responsable, entre otros. Compras Realizadas reúne las PC con Aprobado y Compras verdadero. Exportar Excel conserva la estructura oficial de 14 campos.</p></section>
@@ -1458,7 +1527,8 @@
       order._formattedARS = order._numARS !== null ? `$ ${Math.round(order._numARS).toLocaleString('es-AR')}` : '-';
       order._displayDate = formatDisplayDate(order.fechaPedido);
       order._ymdDate = normalizeDateToYMD(order.fechaPedido);
-      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.prioridad} ${order.comprador} ${order.estado} ${order.reprogramacion}`.toLowerCase();
+      order.estado = finNormEstado(order.estado);
+      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.nombreUsuarioAlta || ''} ${order.prioridad} ${order.comprador} ${order.estado} ${order.reprogramacion} ${order.observaciones || ''}`.toLowerCase();
       const alertInfo = finAlertInfo(order);
       order._age = alertInfo.age;
       order._ageLevel = alertInfo.level;
@@ -1478,16 +1548,29 @@
 
 
     // Orden visual por columna, sin tocar los índices ni el orden de Google Sheets.
-    const FIN_COLUMNS = ['Semana','Nro de PC','Fecha Pedido','En reprogramación con','Descripcion','Unidad','Responsable pedido','Prioridad','Presupuesto (usd)','Presupuesto ($)','Comprador','Estado','Reprogramacion','Acción'];
+    const FIN_COLUMNS = ['Semana','Nro de PC','Fecha Pedido','En reprogramación con','Descripcion','Unidad','Responsable pedido','Prioridad','Presupuesto (usd)','Presupuesto ($)','Comprador','Estado','Reprogramacion','Acción','Usuario pedido','Compras','Observaciones'];
+    function finDefaultOrder(){return [0,1,2,3,4,5,14,6,7,8,9,10,11,15,12,16,13];}
     const FIN_PC_COL = 1;
     window.finVisibleCols = FIN_COLUMNS.map((_,i)=>i);
     window.finDetailPC = null;
     let finOrder = (() => {
-      try {const value=JSON.parse(localStorage.getItem('finnegans_column_order_v8')||'null');
-      if(Array.isArray(value)&&value.length===14&&new Set(value).size===14&&value.every(x=>Number.isInteger(x)&&x>=0&&x<14)) return value;}
-      catch(e){} return FIN_COLUMNS.map((_,i)=>i);
+      const n = FIN_COLUMNS.length;
+      const ok = v => Array.isArray(v) && v.length === n && new Set(v).size === n && v.every(x => Number.isInteger(x) && x >= 0 && x < n);
+      try {
+        const v12 = JSON.parse(localStorage.getItem('finnegans_column_order_v12') || 'null');
+        if (ok(v12)) return v12;
+        const v8 = JSON.parse(localStorage.getItem('finnegans_column_order_v8') || 'null');
+        if (Array.isArray(v8) && v8.length === 14 && new Set(v8).size === 14 && v8.every(x => Number.isInteger(x) && x >= 0 && x < 14)) {
+          const out = v8.slice();
+          out.splice(out.indexOf(5) + 1, 0, 14);
+          out.splice(out.indexOf(11) + 1, 0, 15);
+          out.splice(out.indexOf(13), 0, 16);
+          if (ok(out)) return out;
+        }
+      } catch (e) {}
+      return finDefaultOrder();
     })();
-    function persistFinOrder(){try{localStorage.setItem('finnegans_column_order_v8',JSON.stringify(finOrder));}catch(e){}}
+    function persistFinOrder(){try{localStorage.setItem('finnegans_column_order_v12',JSON.stringify(finOrder));}catch(e){}}
     function setupColumnSelector(){
       const selector=document.getElementById('columnOrderSelector'); if(!selector) return;
       const old=selector.value;
@@ -1502,13 +1585,13 @@
       [finOrder[old],finOrder[next]]=[finOrder[next],finOrder[old]];
       persistFinOrder();setupColumnSelector(); if(selector)selector.value=String(id);applyFinColumns();
     }
-    function resetColumnOrder(){finOrder=FIN_COLUMNS.map((_,i)=>i);persistFinOrder();setupColumnSelector();applyFinColumns();}
+    function resetColumnOrder(){finOrder=finDefaultOrder();persistFinOrder();setupColumnSelector();applyFinColumns();}
     function applyFinColumns(){
       const table=document.getElementById('mainDataTable');if(!table)return;
       // Anotar la identidad original de cada columna una sola vez por fila nueva.
       const rows=table.querySelectorAll('thead tr,tbody tr');
       rows.forEach(row=>{
-        const cells=[...row.children];if(cells.length!==14)return;
+        const cells=[...row.children];if(cells.length!==FIN_COLUMNS.length)return;
         cells.forEach((c,i)=>{if(!c.hasAttribute('data-field-index'))c.dataset.fieldIndex=String(i);});
         finOrder.forEach(i=>{const cell=cells.find(c=>Number(c.dataset.fieldIndex)===i); if(cell)row.appendChild(cell);});
         [...row.children].forEach(c=>{c.classList.remove('fin-pc-sticky');if(Number(c.dataset.fieldIndex)===FIN_PC_COL)c.classList.add('fin-pc-sticky');c.style.display=window.finVisibleCols.includes(Number(c.dataset.fieldIndex))?'':'none';});
@@ -1529,8 +1612,7 @@
 
       let filtered = window.masterPCData.filter(item => {
         // Excluir órdenes finalizadas (Compras = true) de la vista activa de Programación PC
-        const isComprasChecked = (item.estado === 'Aprobado' && (item.compras === true || item.compras === 'TRUE' || item.compras === 'true'));
-        if (isComprasChecked) return false;
+        if (finIsFinalized(item)) return false;
 
         if (!item._searchBlob) cacheOrderComputedFields(item);
 
@@ -1610,10 +1692,12 @@
       const tbody = document.getElementById('tableBody');
       if (!tbody) return;
 
-      if (paginatedItems.length === 0) {
+      if (paginatedItems.length === 0 && window.finIsSyncing && !(window.masterPCData || []).length) {
+        tbody.innerHTML = finSkeletonRow(FIN_COLUMNS.length);
+      } else if (paginatedItems.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="14" class="p-8 text-center text-slate-400">
+            <td colspan="17" class="p-8 text-center text-slate-400">
               No se encontraron comprobantes activos con los filtros o período seleccionados.
             </td>
           </tr>`;
@@ -1624,15 +1708,11 @@
           else if (item.prioridad === 'Alta') prioBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">Alta</span>';
           else if ((item.prioridad === 'Intermedio' || item.prioridad === 'Intermedia')) prioBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Intermedio</span>';
 
-          let estadoBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 text-amber-800">Pendiente</span>`;
-          if (item.estado === 'En espera') estadoBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-orange-100 text-orange-800">En espera</span>`;
-          if (item.estado === 'Aprobado') {
-            estadoBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-800">Aprobado</span>`;
-          }
+          const estadoBadge = finEstadoBadge(item.estado);
 
-          let reprogDisplay = item.reprogramacion || 'No';
-          if (item.estado === 'En espera' && item.semanaReprogramada) {
-            reprogDisplay = `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">En espera (${item.semanaReprogramada})</span>`;
+          let reprogDisplay = '<span class="text-slate-400">No</span>';
+          if (finRequiereSemana(item.estado) && item.semanaReprogramada) {
+            reprogDisplay = `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">${finEsc(item.semanaReprogramada)}</span>`;
           }
 
           const cotizTooltip = item.cotizacionAplicada ? `Tasa aplicada: 1 USD = $${item.cotizacionAplicada} ARS` : 'Presupuesto';
@@ -1656,12 +1736,15 @@
               <td class="p-2.5 whitespace-nowrap">${getUnitPastelBadge(item.unidad)}</td>
               <td class="p-2.5 whitespace-nowrap font-medium text-slate-700">${item.responsablePedido ? finEsc(item.responsablePedido) + (item.responsableOrigen === 'Manual' ? '<span class="fin-resp-manual" title="Cargado a mano: Finnegans no lo informa">manual</span>' : '') : '<span class="text-slate-400 italic">Sin asignar</span>'}</td>
               <td class="p-2.5 whitespace-nowrap">${finInlineSelect(item,"prioridad",prioBadge)}</td>
-              <td class="p-2.5 whitespace-nowrap text-right font-mono font-bold text-indigo-700">${item._formattedUSD}</td>
-              <td class="p-2.5 whitespace-nowrap text-right font-mono font-black text-emerald-700" title="${cotizTooltip}">${item._formattedARS}</td>
+              <td class="p-2.5 whitespace-nowrap text-right font-mono font-bold text-indigo-700">${finBudgetCell(item,'usd')}</td>
+              <td class="p-2.5 whitespace-nowrap text-right font-mono font-black text-emerald-700" title="${cotizTooltip}">${finBudgetCell(item,'ars')}</td>
               <td class="p-2.5 whitespace-nowrap font-medium text-slate-700">${finInlineSelect(item,"comprador",item.comprador || "-")}</td>
               <td class="p-2.5 whitespace-nowrap">${finInlineSelect(item,"estado",estadoBadge)}</td>
               <td class="p-2.5 whitespace-nowrap">${reprogDisplay}${item._reprogVencida ? '<span class="fin-overdue" title="La semana de reprogramación ya pasó">Vencida</span>' : ''}</td>
               <td class="p-2.5 whitespace-nowrap text-center">${editBtn}</td>
+              <td class="p-2.5 whitespace-nowrap text-slate-600">${finUserCell(item)}</td>
+              <td class="p-2.5 whitespace-nowrap text-center">${finComprasCell(item)}</td>
+              <td class="p-1.5 whitespace-nowrap text-center">${finObsCell(item)}</td>
             </tr>
           `;
         }).join('');
@@ -1670,7 +1753,7 @@
       }
       applyFinColumns();
 
-      const activeCount = window.masterPCData.filter(i => !(i.estado === 'Aprobado' && (i.compras === true || i.compras === 'TRUE' || i.compras === 'true'))).length;
+      const activeCount = window.masterPCData.filter(i => !finIsFinalized(i)).length;
       const completedCount = window.masterPCData.length - activeCount;
 
       const summaryText = window.pageSize >= 999999 
@@ -1703,7 +1786,7 @@
         const ars = item._numARS !== undefined ? item._numARS : parseCurrencySafe(item.presupuestoARS);
         if (usd) totalUSD += usd;
         if (ars) totalARS += ars;
-        if (item.estado === 'En espera') waitingCount++;
+        if (finRequiereSemana(item.estado)) waitingCount++;
         if (!item.comprador || !item.prioridad) unassignedCount++;
       });
 
@@ -1728,8 +1811,7 @@
 
       const search = (document.getElementById('filterSearchCompleted')?.value || '').toLowerCase();
       const completedOrders = window.masterPCData.filter(item => {
-        const isCompras = (item.estado === 'Aprobado' && (item.compras === true || item.compras === 'TRUE' || item.compras === 'true'));
-        if (!isCompras) return false;
+        if (!finIsFinalized(item)) return false;
         if (!search) return true;
         if (!item._searchBlob) cacheOrderComputedFields(item);
         return item._searchBlob.includes(search);
@@ -1774,7 +1856,7 @@
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Finalizada</span>
           </td>
           <td class="p-2.5 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-800">${item.estado || 'Aprobado'}</span>
+            ${finEstadoBadge(item.estado)}
           </td>
           <td class="p-2.5 whitespace-nowrap text-center">
             <button onclick="handleQuickEditClick('${item.nroPC}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition mx-auto">
@@ -1786,7 +1868,7 @@
     }
 
     function renderMetricsDashboard() {
-      const activeOrders = window.masterPCData.filter(i => !(i.estado === 'Aprobado' && (i.compras === true || i.compras === 'TRUE' || i.compras === 'true')));
+      const activeOrders = window.masterPCData.filter(i => !finIsFinalized(i));
       const totalActive = activeOrders.length;
       let totalBudgetUSD = 0;
       let totalBudgetARS = 0;
@@ -1810,10 +1892,10 @@
         totalBudgetUSD += usd;
         totalBudgetARS += ars;
 
-        if (o.estado === 'Aprobado') approvedCount++;
-        else pendingCount++;
+        if (finHabilitaCompra(o.estado)) approvedCount++;
+        else if (finNormEstado(o.estado) === finEstadoDefault()) pendingCount++;
 
-        if (o.estado === 'En espera') {
+        if (finRequiereSemana(o.estado)) {
           waitingCount++;
           if (o.semanaReprogramada) waitingWithWeeks++;
           const withWho = (o.enReprogramacionCon || 'Sin especificar').trim();
@@ -1852,7 +1934,7 @@
 
       const reprogRate = totalActive > 0 ? Math.round((waitingCount / totalActive) * 100) : 0;
       setEl('metricsReprogRate', `${reprogRate}%`);
-      setEl('metricsReprogTotal', `${waitingCount} en espera`);
+      setEl('metricsReprogTotal', `${waitingCount} en reprogramación`);
       setEl('metricsReprogWithWeeks', `${waitingWithWeeks} con semana fijada`);
 
       setEl('metricsComprasCheckedCount', totalCompleted);
@@ -1982,7 +2064,7 @@
       const authLabel = document.getElementById('adminFinnegansAuth');
       if (authLabel) authLabel.textContent = pc.actividadAutorizacion ? ('Finnegans: ' + pc.actividadAutorizacion) : 'Finnegans: sin actividad de autorización';
       const suggestion = document.getElementById('btnUsarSugerenciaFinnegans');
-      if (suggestion) suggestion.classList.toggle('hidden', !['Gestionar Pedido de Compra','Pendiente de Autorización'].includes(pc.actividadAutorizacion || ''));
+      if (suggestion) suggestion.classList.add('hidden');
       document.getElementById('adminFormFecha').innerText = pc._displayDate || formatDisplayDate(pc.fechaPedido);
 
       document.getElementById('adminInputEnReprogramacionCon').value = pc.enReprogramacionCon || '';
@@ -2024,8 +2106,10 @@
       window.compradoresActivos.forEach(name => { const opt = document.createElement('option'); opt.value = name; opt.textContent = name; buyerSelect.appendChild(opt); });
       if (pc.comprador && !window.compradoresActivos.some(n => n.toLowerCase() === pc.comprador.toLowerCase())) { const opt = document.createElement('option'); opt.value = pc.comprador; opt.textContent = pc.comprador + ' (no activo: seleccionar otro)'; opt.disabled = true; buyerSelect.appendChild(opt); }
       buyerSelect.value = pc.comprador || '';
-      document.getElementById('adminInputEstado').value = ['Pendiente','Aprobado','En espera'].includes(pc.estado) ? pc.estado : 'Pendiente';
+      document.getElementById('adminInputEstado').value = finNormEstado(pc.estado);
       document.getElementById('adminInputCompras').checked = (pc.compras === true || pc.compras === 'TRUE' || pc.compras === 'true');
+      const obsInput = document.getElementById('adminInputObservaciones');
+      if (obsInput) obsInput.value = pc.observaciones || '';
             document.getElementById('adminInputSemanaReprog').value = pc.semanaReprogramada || '';
 
       toggleAdminSemanaReprog();
@@ -2036,9 +2120,9 @@
       const pc = window.masterPCData.find(p => p.nroPC === selectedPCId);
       if (!pc) return;
       const act = (pc.actividadAutorizacion || '').toLowerCase();
-      const target = act === 'gestionar pedido de compra' ? 'Aprobado' : 'Pendiente';
+      const target = finEstadoDefault();
       document.getElementById('adminInputEstado').value = target;
-      if (target !== 'Aprobado') document.getElementById('adminInputCompras').checked = false;
+      if (!finHabilitaCompra(target)) document.getElementById('adminInputCompras').checked = false;
       toggleAdminSemanaReprog();
       showToast('Estado sugerido: ' + target + '. Revisá y guardá para confirmar.');
     }
@@ -2151,10 +2235,10 @@
     function toggleAdminSemanaReprog() {
       const val = document.getElementById('adminInputEstado')?.value;
       const compras = document.getElementById('adminInputCompras');
-      if (compras) { compras.disabled = val !== 'Aprobado'; if (val !== 'Aprobado') compras.checked = false; }
+      if (compras) { compras.disabled = !finHabilitaCompra(val); if (!finHabilitaCompra(val)) compras.checked = false; }
       const container = document.getElementById('adminContainerSemanaReprog');
       if (container) {
-        if (val === 'En espera') container.classList.remove('hidden');
+        if (finRequiereSemana(val)) container.classList.remove('hidden');
         else container.classList.add('hidden');
       }
     }
@@ -2202,18 +2286,18 @@
       pc.presupuestoUSD = usdVal;
       pc.presupuestoARS = arsVal;
 
-      const estadoNuevo = document.getElementById('adminInputEstado')?.value || 'Pendiente';
+      const estadoNuevo = document.getElementById('adminInputEstado')?.value || finEstadoDefault();
       const comprasNueva = document.getElementById('adminInputCompras')?.checked || false;
       const semanaNueva = (document.getElementById('adminInputSemanaReprog')?.value || '').trim();
-      if (estadoNuevo === 'En espera') {
+      if (finRequiereSemana(estadoNuevo)) {
         const match = /^(\d{4})-(\d{2})$/.exec(semanaNueva);
-        if (!match || +match[2] < 1 || +match[2] > 53) { showToast('Ingresá una semana válida yyyy-ss para En espera.'); return; }
+        if (!match || +match[2] < 1 || +match[2] > 53) { showToast(`Ingresá una semana válida yyyy-ss para ${estadoNuevo}.`); return; }
         const yy = +match[1]; const dd = new Date(Date.UTC(yy,11,28));
         dd.setUTCDate(dd.getUTCDate() + 4 - (dd.getUTCDay() || 7));
         const maxWeek = Math.ceil((((dd - new Date(Date.UTC(dd.getUTCFullYear(),0,1))) / 86400000) + 1) / 7);
         if (+match[2] > maxWeek) { showToast('Esa semana ISO no existe en el año indicado.'); return; }
       }
-      if (comprasNueva && estadoNuevo !== 'Aprobado') { showToast('Compras solamente puede ser Verdadero con Estado Aprobado.'); return; }
+      if (comprasNueva && !finHabilitaCompra(estadoNuevo)) { showToast('La compra solo puede finalizarse con un estado que la habilite (por ejemplo Aprobado).'); return; }
       const buyerChoice = document.getElementById('adminInputComprador')?.value || '';
       if (buyerChoice && !window.compradoresActivos.some(n => n.toLowerCase() === buyerChoice.toLowerCase())) { showToast('El comprador debe estar activo en la hoja Comprador.'); return; }
       pc.enReprogramacionCon = document.getElementById('adminInputEnReprogramacionCon')?.value.trim() || '';
@@ -2221,12 +2305,14 @@
       const respInputSave = document.getElementById('adminInputResponsable');
       if (respInputSave && !respInputSave.readOnly) pc.responsablePedido = respInputSave.value.trim();
       pc.comprador = document.getElementById('adminInputComprador')?.value.trim() || '';
-      pc.estado = document.getElementById('adminInputEstado')?.value || 'Pendiente';
+      pc.estado = estadoNuevo;
+      const obsSave = document.getElementById('adminInputObservaciones');
+      if (obsSave) pc.observaciones = obsSave.value.trim();
       
       const previousCompras = pc.compras;
       pc.compras = comprasNueva;
-      pc.reprogramacion = estadoNuevo === 'En espera' ? 'En espera' : 'No';
-      pc.semanaReprogramada = estadoNuevo === 'En espera' ? semanaNueva : '';
+      pc.reprogramacion = finRequiereSemana(estadoNuevo) ? estadoNuevo : 'No';
+      pc.semanaReprogramada = finRequiereSemana(estadoNuevo) ? semanaNueva : '';
 
       if (!window.googleAppsScriptUrl || !window.isAdminAuthenticated) {
         Object.assign(pc, previousState);
@@ -2247,7 +2333,7 @@
       renderCompletedTable();
       renderMetricsDashboard();
 
-      if (pc.estado === 'Aprobado' && pc.compras && !previousCompras) {
+      if (finHabilitaCompra(pc.estado) && pc.compras && !previousCompras) {
         showToast(`Orden ${pc.nroPC} finalizada y movida a Compras Realizadas.`);
       } else {
         showToast(`Orden ${pc.nroPC} guardada con éxito.`);
@@ -2432,7 +2518,7 @@
     }
 
     function switchAdminSubTab(subTab) {
-      ['Orders', 'Import', 'Users', 'Rates', 'Security'].forEach(t => {
+      ['Orders', 'Import', 'Users', 'Rates', 'Estados', 'Security'].forEach(t => {
         document.getElementById(`subTab${t}Container`)?.classList.add('hidden');
         const b = document.getElementById(`subTabBtn${t}`);
         if (b) b.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100";
@@ -2443,6 +2529,7 @@
         import: 'Import',
         users: 'Users',
         rates: 'Rates',
+        estados: 'Estados',
         security: 'Security'
       };
 
@@ -2454,6 +2541,7 @@
       if (subTab === 'orders') renderAdminOrdersList();
       else if (subTab === 'users') renderUsersTable();
       else if (subTab === 'rates') renderRatesTable();
+      else if (subTab === 'estados') { window.finEstadosDraft = null; finRenderEstadosEditor(); }
     }
 
     function renderUsersTable() {
@@ -2793,7 +2881,7 @@
               presupuestoUSD: null,
               presupuestoARS: null,
               comprador: '',
-              estado: 'Pendiente',
+              estado: finEstadoDefault(),
               compras: false,
               reprogramacion: 'No',
               semanaReprogramada: '',
@@ -3192,13 +3280,19 @@
         body.adminPassword = window.adminPasswordSession;
         body.editor = window.finEditorName || '';
       }
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
+      const finDone = finBusy(payload.action === 'LOAD' ? 'Sincronizando con Google Sheets…' : (payload.action === 'GET_HISTORY' ? 'Cargando historial…' : 'Guardando en Google Sheets…'));
+      let response, result;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        result = await response.json();
+      } finally {
+        finDone();
+      }
       if (result.status === 'UNAUTHORIZED' || result.status === 'ADMIN_NOT_CONFIGURED') {
         if (requireAdmin) lockAdminMode();
         throw new Error(result.message || 'Acceso no autorizado.');
@@ -3296,11 +3390,15 @@
       if (!url) return;
 
       const btn = document.getElementById('btnSyncSheets');
-      if (btn) btn.classList.add('animate-pulse');
+      window.finIsSyncing = true;
+      if (!(window.masterPCData || []).length) renderTable();
 
       try {
         const result = await gasPost({ action: 'LOAD' }, false, url);
         if (result.status !== 'SUCCESS') throw new Error(result.message || 'Error de lectura.');
+        if (Array.isArray(result.estadosConfig) && result.estadosConfig.length) window.finEstadosConfig = result.estadosConfig;
+        if (Array.isArray(result.compradoresActivos)) window.compradoresActivos = result.compradoresActivos;
+        finApplyEstadosConfig();
 
         window.securityConfigured = Boolean(result.securityConfigured);
         if (Array.isArray(result.columnasVisibles)) window.finVisibleCols=result.columnasVisibles;
@@ -3341,6 +3439,7 @@
         setSheetsConnectionStatus(false, 'Modo Local (Caché)');
         if (!silent) showToast('No se pudo sincronizar: ' + err.message);
       } finally {
+        window.finIsSyncing = false;
         if (btn) btn.classList.remove('animate-pulse');
       }
     }
@@ -3399,13 +3498,15 @@
         "Descripcion": item.descripcion,
         "Unidad": item.unidad,
         "Responsable pedido": item.responsablePedido || '',
+        "Usuario pedido": item.nombreUsuarioAlta || '',
         "Prioridad": item.prioridad,
         "Presupuesto (usd)": parseCurrencySafe(item.presupuestoUSD) !== null ? parseCurrencySafe(item.presupuestoUSD) : '',
         "Presupuesto ($)": parseCurrencySafe(item.presupuestoARS) !== null ? Math.round(parseCurrencySafe(item.presupuestoARS)) : '',
         "Comprador": item.comprador,
         "Estado": item.estado,
-        "Compras": (item.estado === 'Aprobado' && (item.compras === true || item.compras === 'TRUE' || item.compras === 'true')),
-        "Reprogramacion": item.reprogramacion === 'En espera' && item.semanaReprogramada ? `En espera (${item.semanaReprogramada})` : item.reprogramacion
+        "Compras": finIsFinalized(item),
+        "Reprogramacion": finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No',
+        "Observaciones": item.observaciones || ''
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(exportRows);
@@ -3441,7 +3542,7 @@
       if(!window.isAdminAuthenticated) return display;
       let choices=[];
       if(field==='prioridad') choices=['','Urgente','Alta','Intermedio'];
-      if(field==='estado') choices=['Pendiente','Aprobado','En espera'];
+      if(field==='estado') choices=finEstados().map(e=>e.nombre);
       if(field==='comprador') choices=['',...(window.compradoresActivos||[])];
       if(!choices.includes(String(item[field]||'')) && item[field]) choices.unshift(String(item[field]));
       return '<select class="fin-inline" aria-label="'+finEsc(field)+'" data-fin-field="'+field+'" data-fin-pc="'+encodeURIComponent(item.nroPC)+'">'+choices.map(v=>'<option value="'+finEsc(v)+'" '+(v===String(item[field]||'')?'selected':'')+'>'+finEsc(v||'Sin asignar')+'</option>').join('')+'</select>';
@@ -3449,29 +3550,37 @@
     async function finUpdateInline(pcId,field,value,el) {
       if(!window.isAdminAuthenticated)return;
       const original=window.masterPCData.find(o=>o.nroPC===pcId);if(!original)return;
-      const next={...original,[field]:value};
-      if(field==='estado') {
-        if(value==='En espera') {
-          const w=prompt('Semana de reprogramación obligatoria (yyyy-ss):',original.semanaReprogramada||'');
-          if(w===null){renderTable();return;}
-          if(!/^\d{4}-(0[1-9]|[1-4]\d|5[0-3])$/.test(w)){showToast('Semana inválida. Usá yyyy-ss.');renderTable();return;}
-          next.semanaReprogramada=w;next.reprogramacion='En espera';
-        } else {next.semanaReprogramada='';next.reprogramacion='No';if(value!=='Aprobado')next.compras=false;}
+      const changes={[field]:value};
+      if(field==='estado' && finRequiereSemana(value)) {
+        const w=prompt(`Semana de reprogramación obligatoria para "${value}" (yyyy-ss):`,original.semanaReprogramada||finIsoWeekFromYMD(finTodayYMD()));
+        if(w===null){renderTable();return;}
+        if(!finIsValidIsoWeek(w.trim())){showToast('Semana inválida. Usá yyyy-ss.');renderTable();return;}
+        changes.semanaReprogramada=w.trim();
       }
+      const cell=el.closest('td');
+      if(cell)cell.classList.add('fin-saving');
       el.disabled=true;
       try {
-        const result=await gasPost({action:'UPDATE_ORDER',order:next,origen:'Edición en tabla'},true);
-        if(result.status!=='SUCCESS')throw new Error(result.message||'Error al guardar');
-        await syncWithGoogleSheets(true);
-        showToast('Cambio guardado en Google Sheets.');
+        const result=await finPostBulk([pcId],changes,'Edición en tabla');
+        original[field]=value;
+        if(field==='estado'){
+          original.semanaReprogramada=changes.semanaReprogramada||'';
+          original.reprogramacion=finRequiereSemana(value)?value:'No';
+          if(!finHabilitaCompra(value))original.compras=false;
+        }
+        cacheOrderComputedFields(original);
+        finRefreshViews();
+        finFlashCell(pcId,`[data-fin-field="${field}"]`);
+        showToast(result.message||'Cambio guardado en Google Sheets.');
+        syncWithGoogleSheets(true);
       } catch(e){showToast('No se guardó: '+e.message);renderTable();}
-      finally {if(el.isConnected)el.disabled=false;}
+      finally {if(el.isConnected)el.disabled=false;if(cell&&cell.isConnected)cell.classList.remove('fin-saving');}
     }
     function finOpenDetail(pcId){
       const item=window.masterPCData.find(o=>o.nroPC===pcId); if(!item)return;
       window.finDetailPC=pcId;
       document.getElementById('finDetailTitle').textContent='Pedido '+pcId;
-      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Prioridad',item.prioridad],['Comprador',item.comprador],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.semanaReprogramada||'—'],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans',item.actividadAutorizacion]];
+      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.semanaReprogramada||'—'],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
       document.getElementById('finDetailFields').innerHTML=fields.map(([k,v])=>'<div><strong>'+finEsc(k)+'</strong><span>'+finEsc(v==null||v===''?'—':v)+'</span></div>').join('');
       document.getElementById('finDetailEdit').textContent=window.isAdminAuthenticated?'Editar pedido':'Editar (requiere contraseña)';
       document.getElementById('finDetailOverlay').classList.add('fin-visible');
@@ -3535,7 +3644,7 @@
       const t = finAgingThresholds();
       const level = age === null ? 'none' : (age > t.crit ? 'critica' : (age > t.warn ? 'atencion' : 'ok'));
       const semana = String(order.semanaReprogramada || '');
-      const reprogVencida = order.estado === 'En espera' && /^\d{4}-\d{2}$/.test(semana) && semana < finIsoWeekFromYMD(finTodayYMD());
+      const reprogVencida = finRequiereSemana(order.estado) && /^\d{4}-\d{2}$/.test(semana) && semana < finIsoWeekFromYMD(finTodayYMD());
       return { age, level, reprogVencida };
     }
     function finAgeBadge(order) {
@@ -3618,9 +3727,9 @@
       if (prio !== '__keep') changes.prioridad = prio;
       if (buyer !== '__keep') changes.comprador = buyer;
       if (estado !== '__keep') {
-        if (estado === 'En espera' && !finIsValidIsoWeek(semana)) { showToast('Ingresá una semana ISO válida yyyy-ss para En espera.'); return; }
+        if (finRequiereSemana(estado) && !finIsValidIsoWeek(semana)) { showToast(`Ingresá una semana ISO válida yyyy-ss para ${estado}.`); return; }
         changes.estado = estado;
-        if (estado === 'En espera') changes.semanaReprogramada = semana;
+        if (finRequiereSemana(estado)) changes.semanaReprogramada = semana;
       }
       if (resp) changes.responsablePedido = resp;
       if (!Object.keys(changes).length) { showToast('Elegí al menos un cambio para aplicar.'); return; }
@@ -3671,7 +3780,7 @@
       const prioCls = o.prioridad ? 'fin-prio-' + String(o.prioridad).toLowerCase().replace('intermedia', 'intermedio') : '';
       const sel = finSelectedSet().has(o.nroPC);
       const prio = o.prioridad ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.prioridad === 'Urgente' ? 'bg-rose-200 text-rose-900' : (o.prioridad === 'Alta' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${finEsc(o.prioridad)}</span>` : '';
-      const reprog = o.estado === 'En espera' && o.semanaReprogramada ? `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded">${finEsc(o.semanaReprogramada)}</span>${o._reprogVencida ? '<span class="fin-overdue">Vencida</span>' : ''}` : '';
+      const reprog = finRequiereSemana(o.estado) && o.semanaReprogramada ? `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded">${finEsc(o.semanaReprogramada)}</span>${o._reprogVencida ? '<span class="fin-overdue">Vencida</span>' : ''}` : '';
       const usd = o._numUSD ? `<span class="font-mono font-bold text-indigo-700">${o._formattedUSD}</span>` : '';
       return `<div class="fin-kcard ${prioCls} ${sel ? 'fin-kselected' : ''}" draggable="${admin ? 'true' : 'false'}" data-kpc="${encodeURIComponent(o.nroPC)}">
         <div class="flex items-center justify-between gap-2">
@@ -3683,6 +3792,8 @@
           <span>${finEsc(o.unidad || 'Sin unidad')}</span>
           <span>· ${o.responsablePedido ? finEsc(o.responsablePedido) : '<em class="text-rose-500">Sin responsable</em>'}</span>
           <span>· ${o.comprador ? finEsc(o.comprador) : '<em>Sin comprador</em>'}</span>
+          ${o.nombreUsuarioAlta ? `<span>· ${finEsc(o.nombreUsuarioAlta)}</span>` : ''}
+          ${o.observaciones ? `<span class="fin-obs fin-obs-on" style="width:18px;height:18px" data-fin-tip="${finEsc(o.observaciones)}">${finObsIcon(true)}</span>` : ''}
         </div>
         ${(reprog || usd) ? `<div class="mt-1.5 flex items-center justify-between gap-2 text-[10px]">${reprog || '<span></span>'}${usd}</div>` : ''}
       </div>`;
@@ -3690,19 +3801,16 @@
     function finRenderKanban(list) {
       const board = document.getElementById('finKanban');
       if (!board) return;
-      const cols = [
-        { estado: 'Pendiente', color: 'bg-amber-100 text-amber-800' },
-        { estado: 'Aprobado', color: 'bg-emerald-100 text-emerald-800' },
-        { estado: 'En espera', color: 'bg-orange-100 text-orange-800' }
-      ];
+      const cols = finEstados().map(e => ({ estado: e.nombre }));
+      board.style.gridTemplateColumns = `repeat(${cols.length}, minmax(270px, 1fr))`;
       board.innerHTML = cols.map(c => {
-        const items = list.filter(o => (o.estado || 'Pendiente') === c.estado)
+        const items = list.filter(o => finNormEstado(o.estado) === c.estado)
           .sort((a, b) => finPrioRank(a.prioridad) - finPrioRank(b.prioridad) || (b._age ?? -1) - (a._age ?? -1));
         const usd = items.reduce((acc, o) => acc + (o._numUSD || 0), 0);
         const crit = items.filter(o => o._ageLevel === 'critica').length;
         return `<section class="fin-kcol" data-kestado="${c.estado}">
           <header class="fin-khead">
-            <span class="px-2 py-0.5 rounded-md font-bold ${c.color}">${c.estado}</span>
+            ${finEstadoBadge(c.estado)}
             <span class="text-slate-500"><b class="text-slate-800">${items.length}</b> PC${crit ? ` · <b class="text-rose-700">${crit}</b> críticas` : ''}${usd ? ` · <span class="font-mono">$ ${usd.toLocaleString('es-AR', { maximumFractionDigits: 0 })} USD</span>` : ''}</span>
           </header>
           <div class="fin-kbody">${items.map(finKanbanCard).join('') || '<p class="text-center text-slate-400 text-xs py-6">Sin pedidos</p>'}</div>
@@ -3713,8 +3821,8 @@
       const item = (window.masterPCData || []).find(o => o.nroPC === pc);
       if (!item || item.estado === estado) return;
       const changes = { estado };
-      if (estado === 'En espera') {
-        const w = prompt(`Semana de reprogramación para ${pc} (yyyy-ss):`, item.semanaReprogramada || finIsoWeekFromYMD(finTodayYMD()));
+      if (finRequiereSemana(estado)) {
+        const w = prompt(`Semana de reprogramación para ${pc} (${estado}, yyyy-ss):`, item.semanaReprogramada || finIsoWeekFromYMD(finTodayYMD()));
         if (w === null) return;
         if (!finIsValidIsoWeek(w.trim())) { showToast('Semana inválida. Usá yyyy-ss.'); return; }
         changes.semanaReprogramada = w.trim();
@@ -3722,8 +3830,8 @@
       const previous = { estado: item.estado, semanaReprogramada: item.semanaReprogramada, reprogramacion: item.reprogramacion, compras: item.compras };
       item.estado = estado;
       item.semanaReprogramada = changes.semanaReprogramada || '';
-      item.reprogramacion = estado === 'En espera' ? 'En espera' : 'No';
-      if (estado !== 'Aprobado') item.compras = false;
+      item.reprogramacion = finRequiereSemana(estado) ? estado : 'No';
+      if (!finHabilitaCompra(estado)) item.compras = false;
       cacheOrderComputedFields(item);
       renderTable();
       try {
@@ -3808,6 +3916,439 @@
       try { name = localStorage.getItem('finnegans_editor_name') || ''; } catch (e) {}
       const input = document.getElementById('inputEditorName');
       if (input && name) input.value = name;
+    })();
+    function finEstadosDefault() {
+      return [
+        { nombre: 'Pendiente de Aprobación', color: 'amber', porDefecto: true, habilitaCompra: false, requiereSemana: false },
+        { nombre: 'Aprobado', color: 'emerald', porDefecto: false, habilitaCompra: true, requiereSemana: false },
+        { nombre: 'En stand by', color: 'orange', porDefecto: false, habilitaCompra: false, requiereSemana: true },
+        { nombre: 'Rechazado', color: 'rose', porDefecto: false, habilitaCompra: false, requiereSemana: false }
+      ];
+    }
+    function finEstados() {
+      if (!Array.isArray(window.finEstadosConfig) || !window.finEstadosConfig.length) window.finEstadosConfig = finEstadosDefault();
+      return window.finEstadosConfig;
+    }
+    function finEstadoCfg(nombre) {
+      const k = String(nombre || '').trim().toLowerCase();
+      return finEstados().find(e => e.nombre.toLowerCase() === k) || null;
+    }
+    function finEstadoDefault() {
+      const l = finEstados();
+      return (l.find(e => e.porDefecto) || l[0]).nombre;
+    }
+    function finNormEstado(v) {
+      const c = finEstadoCfg(v);
+      if (c) return c.nombre;
+      const legacy = ({ 'pendiente': 'Pendiente de Aprobación', 'en espera': 'En stand by' })[String(v || '').trim().toLowerCase()];
+      if (legacy && finEstadoCfg(legacy)) return finEstadoCfg(legacy).nombre;
+      return finEstadoDefault();
+    }
+    function finHabilitaCompra(e) { return !!(finEstadoCfg(e) || {}).habilitaCompra; }
+    function finRequiereSemana(e) { return !!(finEstadoCfg(e) || {}).requiereSemana; }
+    function finIsComprado(item) { return item.compras === true || item.compras === 'TRUE' || item.compras === 'true'; }
+    function finIsFinalized(item) { return finHabilitaCompra(item.estado) && finIsComprado(item); }
+    function finEstadoPalette() {
+      return {
+        amber: ['#fef3c7', '#92400e'], emerald: ['#d1fae5', '#065f46'], orange: ['#ffedd5', '#9a3412'],
+        rose: ['#ffe4e6', '#9f1239'], sky: ['#e0f2fe', '#075985'], violet: ['#ede9fe', '#5b21b6'],
+        slate: ['#f1f5f9', '#334155'], lime: ['#ecfccb', '#3f6212'], cyan: ['#cffafe', '#155e75'], fuchsia: ['#fae8ff', '#86198f']
+      };
+    }
+    function finEstadoColors(nombre) {
+      const p = finEstadoPalette();
+      return p[(finEstadoCfg(nombre) || {}).color] || p.slate;
+    }
+    function finEstadoBadge(nombre) {
+      const n = finNormEstado(nombre);
+      const [bg, fg] = finEstadoColors(n);
+      return `<span class="fin-estado" style="background:${bg};color:${fg}">${finEsc(n)}</span>`;
+    }
+    function finApplyEstadosConfig() {
+      const names = finEstados().map(e => e.nombre);
+      const opts = names.map(n => `<option value="${finEsc(n)}">${finEsc(n)}</option>`).join('');
+      const fill = (id, head) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = head + opts;
+        el.value = [...el.options].some(o => o.value === cur) ? cur : (el.options[0] ? el.options[0].value : '');
+      };
+      fill('filterEstado', '<option value="">Todos los Estados</option>');
+      fill('finBulkEstado', '<option value="__keep">Estado: sin cambio</option>');
+      fill('adminInputEstado', '');
+      (window.masterPCData || []).forEach(o => { o.estado = finNormEstado(o.estado); });
+    }
+
+    function finUserCell(item) {
+      return item.nombreUsuarioAlta ? finEsc(item.nombreUsuarioAlta) : '<span class="text-slate-300">—</span>';
+    }
+    function finBudgetCell(item, moneda) {
+      const txt = moneda === 'usd' ? item._formattedUSD : item._formattedARS;
+      if (!window.isAdminAuthenticated) return txt;
+      const orig = String(item.modoPresupuestoARS || 'usd').toLowerCase() === 'ars' ? 'ars' : 'usd';
+      const has = !!(item._numUSD || item._numARS);
+      const dot = has && orig === moneda ? '<span class="fin-orig" title="Moneda original del presupuesto">●</span>' : '';
+      return `<button type="button" class="fin-cell-btn" data-fin-budget="${moneda}" data-fin-pc="${encodeURIComponent(item.nroPC)}" aria-label="Editar presupuesto en ${moneda.toUpperCase()} de ${finEsc(item.nroPC)}">${txt}${dot}</button>`;
+    }
+    function finComprasCell(item) {
+      const done = finIsComprado(item);
+      if (!window.isAdminAuthenticated) return done ? '<span class="text-emerald-600 font-bold" title="Compra finalizada">✓</span>' : '';
+      const enabled = finHabilitaCompra(item.estado);
+      const tip = enabled ? 'Marcar como compra finalizada' : 'Requiere un estado que habilite la compra (por ejemplo Aprobado)';
+      return `<input type="checkbox" class="fin-compras-box" data-fin-compras="${encodeURIComponent(item.nroPC)}" ${done ? 'checked' : ''} ${enabled ? '' : 'disabled'} title="${tip}" aria-label="Compra finalizada ${finEsc(item.nroPC)}">`;
+    }
+    function finObsIcon(filled) {
+      return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' + (filled ? '<path d="M8 9h8M8 13h5"/>' : '<path d="M12 7.5v6M9 10.5h6"/>') + '</svg>';
+    }
+    function finObsCell(item) {
+      const t = String(item.observaciones || '').trim();
+      const admin = window.isAdminAuthenticated;
+      if (!t && !admin) return '';
+      return `<button type="button" class="fin-obs ${t ? 'fin-obs-on' : 'fin-obs-empty'}" data-fin-obs="${encodeURIComponent(item.nroPC)}" ${t ? `data-fin-tip="${finEsc(t)}"` : ''} aria-label="${t ? 'Observación: ' + finEsc(t.slice(0, 80)) : 'Agregar observación'}">${finObsIcon(!!t)}</button>`;
+    }
+
+    function finBusy(label) {
+      window.finBusyList = window.finBusyList || [];
+      const token = { label };
+      window.finBusyList.push(token);
+      finRenderBusy();
+      return () => {
+        const i = window.finBusyList.indexOf(token);
+        if (i >= 0) window.finBusyList.splice(i, 1);
+        finRenderBusy();
+      };
+    }
+    function finRenderBusy() {
+      const list = window.finBusyList || [];
+      const on = list.length > 0;
+      document.getElementById('finTopLoader')?.classList.toggle('fin-on', on);
+      const chip = document.getElementById('finSyncChip');
+      clearTimeout(window.finBusyChipTimer);
+      if (on) {
+        const txt = document.getElementById('finSyncChipText');
+        if (txt) txt.textContent = list[list.length - 1].label;
+        window.finBusyChipTimer = setTimeout(() => chip?.classList.add('fin-on'), 180);
+      } else {
+        chip?.classList.remove('fin-on');
+      }
+      const syncing = list.some(t => t.label.startsWith('Sincronizando'));
+      document.querySelector('#btnSyncSheets svg')?.classList.toggle('fin-spin', syncing);
+    }
+    function finSkeletonRow(cols) {
+      const widths = [92, 78, 85, 64, 88, 72, 80];
+      return `<tr class="fin-skeleton"><td colspan="${cols}" class="p-4"><div class="space-y-3">${widths.map(w => `<div class="fin-skel" style="width:${w}%"></div>`).join('')}</div><p class="text-center text-[11px] text-slate-400 mt-3">Cargando pedidos desde Google Sheets…</p></td></tr>`;
+    }
+
+    function finFlashCell(pcId, selector) {
+      const tr = document.querySelector(`#mainDataTable tr[data-fin-pc="${CSS.escape(encodeURIComponent(pcId))}"]`);
+      const el = tr ? (selector ? tr.querySelector(selector)?.closest('td') : tr) : null;
+      if (!el) return;
+      el.classList.remove('fin-saved');
+      void el.offsetWidth;
+      el.classList.add('fin-saved');
+    }
+    function finRefreshViews() {
+      renderTable();
+      renderCompletedTable();
+      renderMetricsDashboard();
+      saveStateToLocalStorage();
+    }
+    async function finSaveField(pcId, campo, valor, cell) {
+      if (!window.isAdminAuthenticated) { showToast('Requiere acceso de edición.'); return false; }
+      const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
+      if (!item) return false;
+      cell?.classList.add('fin-saving');
+      try {
+        const r = await gasPost({ action: 'UPDATE_FIELD', nroPC: pcId, campo, valor, origen: 'Edición en tabla' }, true);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error al guardar');
+        Object.assign(item, r.valores || {});
+        cacheOrderComputedFields(item);
+        finRefreshViews();
+        finFlashCell(pcId, campo === 'presupuesto' ? '[data-fin-budget]' : (campo === 'observaciones' ? '[data-fin-obs]' : null));
+        showToast(r.message || 'Guardado en Google Sheets.');
+        syncWithGoogleSheets(true);
+        return true;
+      } catch (err) {
+        showToast('No se guardó: ' + err.message);
+        renderTable();
+        return false;
+      } finally {
+        if (cell && cell.isConnected) cell.classList.remove('fin-saving');
+      }
+    }
+
+    function finTipShow(el) {
+      const tip = document.getElementById('finTip');
+      const text = el?.getAttribute('data-fin-tip');
+      if (!tip || !text) return;
+      window.finTipAnchor = el;
+      tip.textContent = text;
+      tip.classList.add('fin-on');
+      const r = el.getBoundingClientRect();
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let top = r.top - h - 8;
+      if (top < 8) top = r.bottom + 8;
+      const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+      tip.style.top = top + 'px';
+      tip.style.left = left + 'px';
+    }
+    function finTipHide() { window.finTipAnchor = null; document.getElementById('finTip')?.classList.remove('fin-on'); }
+
+    function finOpenPop(anchor, html, onMount) {
+      const pop = document.getElementById('finPop');
+      if (!pop) return;
+      finTipHide();
+      pop.innerHTML = html;
+      pop.classList.remove('hidden');
+      const r = anchor.getBoundingClientRect();
+      const w = pop.offsetWidth, h = pop.offsetHeight;
+      let top = r.bottom + 6;
+      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
+      const left = Math.min(Math.max(8, r.right - w), window.innerWidth - w - 8);
+      pop.style.top = top + 'px';
+      pop.style.left = left + 'px';
+      window.finPopAnchor = anchor;
+      if (onMount) onMount(pop);
+    }
+    function finClosePop() {
+      document.getElementById('finPop')?.classList.add('hidden');
+      window.finPopAnchor = null;
+    }
+
+    function finOpenBudgetPop(anchor, pcId, moneda) {
+      const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
+      if (!item) return;
+      const hoy = finTodayYMD();
+      const fecha = normalizeDateToYMD(item.fechaCotizacion) || hoy;
+      const has = !!(item._numUSD || item._numARS);
+      const valOf = m => { const v = m === 'usd' ? item._numUSD : item._numARS; return v ? String(Math.round(v * 100) / 100) : ''; };
+      finOpenPop(anchor, `
+        <div class="flex items-center justify-between mb-2"><b class="text-slate-900">Presupuesto · ${finEsc(pcId)}</b><button type="button" class="text-slate-400 hover:text-slate-700" data-pop-close aria-label="Cerrar">✕</button></div>
+        <div class="fin-seg" role="radiogroup" aria-label="Moneda del presupuesto">
+          <label><input type="radio" name="finPopMoneda" value="usd" ${moneda === 'usd' ? 'checked' : ''}><span>USD</span></label>
+          <label><input type="radio" name="finPopMoneda" value="ars" ${moneda === 'ars' ? 'checked' : ''}><span>$ ARS</span></label>
+        </div>
+        <label class="block mt-2 text-[11px] font-semibold text-slate-600">Importe del proveedor</label>
+        <input id="finPopMonto" type="number" inputmode="decimal" min="0" step="0.01" class="w-full mt-1 rounded-lg border border-slate-300 px-2 py-1.5 font-mono text-right" value="${valOf(moneda)}">
+        <label class="block mt-2 text-[11px] font-semibold text-slate-600">Fecha del presupuesto</label>
+        <input id="finPopFecha" type="date" max="${hoy}" class="w-full mt-1 rounded-lg border border-slate-300 px-2 py-1.5" value="${fecha}">
+        <p id="finPopHint" class="text-[11px] text-slate-500 mt-2"></p>
+        <div class="flex items-center justify-between gap-2 mt-3">
+          ${has ? '<button type="button" data-pop-clear class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Quitar presupuesto</button>' : '<span></span>'}
+          <div class="flex gap-2"><button type="button" data-pop-close class="px-3 py-1.5 rounded-lg border border-slate-300">Cancelar</button><button type="button" data-pop-save class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Guardar</button></div>
+        </div>`, pop => {
+        const monto = pop.querySelector('#finPopMonto');
+        const fechaEl = pop.querySelector('#finPopFecha');
+        const hint = pop.querySelector('#finPopHint');
+        const cur = () => pop.querySelector('input[name="finPopMoneda"]:checked').value;
+        const preview = () => {
+          const info = typeof getRateInfoForDate === 'function' ? getRateInfoForDate(fechaEl.value) : null;
+          const v = Number(monto.value);
+          if (!info || !info.rate) { hint.textContent = 'Se convierte con el dólar oficial venta de esa fecha (o el último día hábil anterior).'; return; }
+          const rate = Number(info.rate);
+          const conv = !v ? '' : (cur() === 'usd' ? ` ≈ $ ${(v * rate).toLocaleString('es-AR', { maximumFractionDigits: 0 })} ARS` : ` ≈ USD ${(v / rate).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`);
+          hint.textContent = `1 USD = $ ${rate.toLocaleString("es-AR")} (${info.effectiveDate}${info.lookback ? ", último hábil" : ""})${conv}`;
+        };
+        pop.querySelectorAll('input[name="finPopMoneda"]').forEach(r => r.addEventListener('change', () => { monto.value = valOf(cur()); preview(); monto.focus(); }));
+        monto.addEventListener('input', preview);
+        fechaEl.addEventListener('change', preview);
+        const save = async clear => {
+          const m = cur();
+          const v = clear ? '' : monto.value.trim();
+          if (!clear && (v === '' || !(Number(v) >= 0))) { showToast('Ingresá un importe válido.'); monto.focus(); return; }
+          if (!clear && (!fechaEl.value || fechaEl.value > hoy)) { showToast('La fecha del presupuesto es obligatoria y no puede ser futura.'); return; }
+          const cell = anchor.closest('td');
+          finClosePop();
+          await finSaveField(pcId, 'presupuesto', { moneda: m, monto: v, fecha: fechaEl.value }, cell);
+        };
+        pop.querySelector('[data-pop-save]').addEventListener('click', () => save(false));
+        pop.querySelector('[data-pop-clear]')?.addEventListener('click', () => { if (confirm(`¿Quitar el presupuesto de ${pcId}?`)) save(true); });
+        monto.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(false); } });
+        preview();
+        monto.focus();
+        monto.select();
+      });
+    }
+
+    function finOpenObsPop(anchor, pcId) {
+      const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
+      if (!item) return;
+      const t = String(item.observaciones || '');
+      if (!window.isAdminAuthenticated) {
+        if (!t) return;
+        finOpenPop(anchor, `<div class="flex items-center justify-between mb-2"><b class="text-slate-900">Observación · ${finEsc(pcId)}</b><button type="button" class="text-slate-400 hover:text-slate-700" data-pop-close aria-label="Cerrar">✕</button></div><p class="whitespace-pre-wrap text-slate-700">${finEsc(t)}</p>`);
+        return;
+      }
+      finOpenPop(anchor, `
+        <div class="flex items-center justify-between mb-2"><b class="text-slate-900">Observación · ${finEsc(pcId)}</b><button type="button" class="text-slate-400 hover:text-slate-700" data-pop-close aria-label="Cerrar">✕</button></div>
+        <textarea id="finPopObs" maxlength="1000" rows="5" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-[12px] leading-snug" placeholder="Escribí una nota para esta PC">${finEsc(t)}</textarea>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1"><span>Ctrl + Enter para guardar</span><span id="finPopObsCount">${t.length}/1000</span></div>
+        <div class="flex items-center justify-between gap-2 mt-3">
+          ${t ? '<button type="button" data-pop-clear class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Borrar</button>' : '<span></span>'}
+          <div class="flex gap-2"><button type="button" data-pop-close class="px-3 py-1.5 rounded-lg border border-slate-300">Cancelar</button><button type="button" data-pop-save class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Guardar</button></div>
+        </div>`, pop => {
+        const ta = pop.querySelector('#finPopObs');
+        const count = pop.querySelector('#finPopObsCount');
+        ta.addEventListener('input', () => { count.textContent = ta.value.length + '/1000'; });
+        const save = async value => {
+          if (value.trim() === t.trim()) { finClosePop(); return; }
+          const cell = anchor.closest('td');
+          finClosePop();
+          await finSaveField(pcId, 'observaciones', value.trim(), cell);
+        };
+        pop.querySelector('[data-pop-save]').addEventListener('click', () => save(ta.value));
+        pop.querySelector('[data-pop-clear]')?.addEventListener('click', () => save(''));
+        ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(ta.value); } });
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      });
+    }
+
+    async function finToggleCompras(box) {
+      const pcId = decodeURIComponent(box.dataset.finCompras);
+      const want = box.checked;
+      if (want && !confirm(`¿Marcar ${pcId} como compra finalizada?\nPasará a la pestaña Compras Realizadas.`)) { box.checked = false; return; }
+      box.disabled = true;
+      const ok = await finSaveField(pcId, 'compras', want, box.closest('td'));
+      if (!ok && box.isConnected) { box.checked = !want; box.disabled = false; }
+      if (ok && want) showToast(`${pcId} finalizada y movida a Compras Realizadas.`);
+    }
+
+    function finEstadosUsage() {
+      const map = {};
+      (window.masterPCData || []).forEach(o => { const e = finNormEstado(o.estado); map[e] = (map[e] || 0) + 1; });
+      return map;
+    }
+    function finRenderEstadosEditor() {
+      const body = document.getElementById('finEstadosBody');
+      if (!body) return;
+      if (!Array.isArray(window.finEstadosDraft)) window.finEstadosDraft = finEstados().map(e => Object.assign({}, e, { nombreAnterior: e.nombre }));
+      const draft = window.finEstadosDraft;
+      const uso = finEstadosUsage();
+      const admin = window.isAdminAuthenticated;
+      const dis = admin ? '' : 'disabled';
+      const palette = finEstadoPalette();
+      body.innerHTML = draft.map((e, i) => {
+        const n = uso[e.nombreAnterior] || 0;
+        const [bg, fg] = palette[e.color] || palette.slate;
+        return `<tr class="border-b border-slate-100">
+          <td class="p-2 whitespace-nowrap">
+            <button type="button" class="px-1.5 rounded hover:bg-slate-100" data-est-move="-1" data-idx="${i}" ${dis || (i === 0 ? 'disabled' : '')} aria-label="Subir">▲</button>
+            <button type="button" class="px-1.5 rounded hover:bg-slate-100" data-est-move="1" data-idx="${i}" ${dis || (i === draft.length - 1 ? 'disabled' : '')} aria-label="Bajar">▼</button>
+          </td>
+          <td class="p-2"><input type="text" maxlength="40" value="${finEsc(e.nombre)}" data-idx="${i}" data-k="nombre" class="w-full min-w-[170px] rounded-lg border border-slate-300 px-2 py-1" ${dis} aria-label="Nombre del estado"></td>
+          <td class="p-2 whitespace-nowrap"><select data-idx="${i}" data-k="color" class="rounded-lg border border-slate-300 px-1.5 py-1" ${dis} aria-label="Color">${Object.keys(palette).map(c => `<option value="${c}" ${c === e.color ? 'selected' : ''}>${c}</option>`).join('')}</select>
+            <span class="fin-estado ml-1" style="background:${bg};color:${fg}">${finEsc(e.nombre || '—')}</span></td>
+          <td class="p-2 text-center"><input type="radio" name="finEstDefault" data-idx="${i}" data-k="porDefecto" ${e.porDefecto ? 'checked' : ''} ${dis} aria-label="Estado por defecto"></td>
+          <td class="p-2 text-center"><input type="checkbox" data-idx="${i}" data-k="habilitaCompra" ${e.habilitaCompra ? 'checked' : ''} ${dis} aria-label="Habilita compra"></td>
+          <td class="p-2 text-center"><input type="checkbox" data-idx="${i}" data-k="requiereSemana" ${e.requiereSemana ? 'checked' : ''} ${dis} aria-label="Exige semana"></td>
+          <td class="p-2 text-center font-mono ${n ? 'text-slate-800' : 'text-slate-400'}">${n}</td>
+          <td class="p-2 text-center"><button type="button" data-est-del="${i}" class="text-rose-600 hover:text-rose-800 disabled:text-slate-300" ${dis || (n ? 'disabled title="En uso: reasigná esas PC primero"' : '')} aria-label="Quitar estado">✕</button></td>
+        </tr>`;
+      }).join('');
+      const save = document.getElementById('finSaveEstadosBtn');
+      const add = document.getElementById('finAddEstadoBtn');
+      if (save) save.disabled = !admin;
+      if (add) add.disabled = !admin || draft.length >= 12;
+    }
+    function finAddEstadoRow() {
+      if (!Array.isArray(window.finEstadosDraft)) finRenderEstadosEditor();
+      if (window.finEstadosDraft.length >= 12) return;
+      window.finEstadosDraft.push({ nombre: 'Nuevo estado', color: 'sky', porDefecto: false, habilitaCompra: false, requiereSemana: false, nombreAnterior: '' });
+      finRenderEstadosEditor();
+      const inputs = document.querySelectorAll('#finEstadosBody input[data-k="nombre"]');
+      inputs[inputs.length - 1]?.select();
+    }
+    function finResetEstadosDraft() {
+      window.finEstadosDraft = null;
+      finRenderEstadosEditor();
+    }
+    async function finSaveEstados() {
+      if (!window.isAdminAuthenticated) { showToast('Requiere acceso de edición.'); return; }
+      const draft = (window.finEstadosDraft || []).map(e => Object.assign({}, e, { nombre: String(e.nombre || '').replace(/\s+/g, ' ').trim() }));
+      const names = draft.map(e => e.nombre.toLowerCase());
+      if (draft.some(e => !e.nombre)) { showToast('Todos los estados necesitan nombre.'); return; }
+      if (new Set(names).size !== names.length) { showToast('Hay estados con el mismo nombre.'); return; }
+      const def = draft.find(e => e.porDefecto);
+      if (!def) { showToast('Elegí el estado por defecto para las PC nuevas.'); return; }
+      if (def.habilitaCompra) { showToast('El estado por defecto no puede habilitar la compra.'); return; }
+      if (!draft.some(e => e.habilitaCompra)) { showToast('Al menos un estado debe habilitar la compra.'); return; }
+      const btn = document.getElementById('finSaveEstadosBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await gasPost({ action: 'SAVE_ESTADOS', estados: draft }, true);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error');
+        window.finEstadosConfig = r.estadosConfig;
+        window.finEstadosDraft = null;
+        finApplyEstadosConfig();
+        finRenderEstadosEditor();
+        showToast(r.message || 'Estados guardados.');
+        await syncWithGoogleSheets(true);
+      } catch (err) {
+        showToast('No se guardaron los estados: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = !window.isAdminAuthenticated;
+      }
+    }
+
+    (function finBindV12() {
+      document.addEventListener('click', e => {
+        const pop = document.getElementById('finPop');
+        if (e.target.closest('[data-pop-close]')) { finClosePop(); return; }
+        const budget = e.target.closest('[data-fin-budget]');
+        if (budget) { e.stopPropagation(); finOpenBudgetPop(budget, decodeURIComponent(budget.dataset.finPc), budget.dataset.finBudget); return; }
+        const obs = e.target.closest('[data-fin-obs]');
+        if (obs) { e.stopPropagation(); finOpenObsPop(obs, decodeURIComponent(obs.dataset.finObs)); return; }
+        if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) finClosePop();
+      });
+      document.addEventListener('change', e => {
+        const box = e.target.closest('input[data-fin-compras]');
+        if (box) { finToggleCompras(box); return; }
+        const ed = e.target.closest('#finEstadosBody [data-k]');
+        if (ed) {
+          const d = window.finEstadosDraft[Number(ed.dataset.idx)];
+          const k = ed.dataset.k;
+          if (k === 'porDefecto') window.finEstadosDraft.forEach((x, i) => { x.porDefecto = i === Number(ed.dataset.idx); });
+          else if (k === 'habilitaCompra' || k === 'requiereSemana') d[k] = ed.checked;
+          else d[k] = ed.value;
+          finRenderEstadosEditor();
+        }
+      });
+      document.addEventListener('input', e => {
+        const ed = e.target.closest('#finEstadosBody input[data-k="nombre"]');
+        if (ed) window.finEstadosDraft[Number(ed.dataset.idx)].nombre = ed.value;
+      });
+      document.getElementById('finEstadosBody')?.addEventListener('click', e => {
+        const mv = e.target.closest('[data-est-move]');
+        const del = e.target.closest('[data-est-del]');
+        const d = window.finEstadosDraft;
+        if (mv) {
+          const i = Number(mv.dataset.idx), j = i + Number(mv.dataset.estMove);
+          if (j < 0 || j >= d.length) return;
+          [d[i], d[j]] = [d[j], d[i]];
+          finRenderEstadosEditor();
+        }
+        if (del) {
+          const i = Number(del.dataset.estDel);
+          if (d.length <= 1) return;
+          const wasDefault = d[i].porDefecto;
+          d.splice(i, 1);
+          if (wasDefault) d[0].porDefecto = true;
+          finRenderEstadosEditor();
+        }
+      });
+      document.addEventListener('mouseover', e => { const t = e.target.closest('[data-fin-tip]'); if (t) finTipShow(t); });
+      document.addEventListener('mouseout', e => { if (e.target.closest('[data-fin-tip]')) finTipHide(); });
+      document.addEventListener('focusin', e => { const t = e.target.closest('[data-fin-tip]'); if (t) finTipShow(t); });
+      document.addEventListener('focusout', e => { if (e.target.closest('[data-fin-tip]')) finTipHide(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { finClosePop(); finTipHide(); } });
+      window.addEventListener('scroll', () => {
+        const a = window.finTipAnchor;
+        if (a && a.isConnected && (a.matches(':hover') || a === document.activeElement)) finTipShow(a); else finTipHide();
+        if (window.finPopAnchor && !document.getElementById('finPop')?.contains(document.activeElement)) finClosePop();
+      }, true);
+      finApplyEstadosConfig();
     })();
 
     finRenderColumnConfig();
