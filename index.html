@@ -113,6 +113,7 @@
     .fin-saved{animation:finFlash 1.4s ease-out;}
     @keyframes finFlash{0%{background:#d1fae5}100%{background:transparent}}
     select.fin-inline[data-fin-field="estado"]{min-width:190px;}
+    select.fin-inline[data-fin-field="condicionPago"]{min-width:130px;}
     .fin-estado{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap;}
     .fin-cell-btn{width:100%;text-align:right;border-radius:7px;padding:3px 6px;border:1px dashed transparent;font:inherit;color:inherit;cursor:text;}
     .fin-cell-btn:hover,.fin-cell-btn:focus-visible{border-color:#a5b4fc;background:#eef2ff;outline:none;}
@@ -352,6 +353,8 @@
               <option value="">Todos los Estados</option>
             </select>
 
+            <select id="filterCondicion" onchange="renderTable()" class="text-xs rounded-xl border border-slate-300 py-1 px-2 bg-white text-slate-700" aria-label="Condición de pago"></select>
+
             <select id="filterAlerta" onchange="renderTable()" class="text-xs rounded-xl border border-slate-300 py-1 px-2 bg-white text-slate-700">
               <option value="">Todas las alertas</option>
               <option value="critica">Más de 90 días</option>
@@ -388,6 +391,7 @@
           <option value="Intermedio">Intermedio</option>
         </select>
         <select id="finBulkComprador" class="rounded-lg text-slate-900 px-2 py-1.5"></select>
+        <select id="finBulkCondicion" class="rounded-lg text-slate-900 px-2 py-1.5" aria-label="Condición de pago"></select>
         <select id="finBulkEstado" class="rounded-lg text-slate-900 px-2 py-1.5" onchange="document.getElementById('finBulkSemana').classList.toggle('hidden', !finRequiereSemana(this.value))">
           <option value="__keep">Estado: sin cambio</option>
         </select>
@@ -462,11 +466,14 @@
                 </th>
                 <th class="p-2.5 whitespace-nowrap text-center w-[80px]" title="Compras (Marcar como compra finalizada)">Compras</th>
                 <th class="p-2.5 whitespace-nowrap text-center w-[52px]" title="Observaciones">Obs.</th>
+                <th onclick="handleSort('condicionPago')" class="p-2.5 whitespace-nowrap th-sortable w-[150px]">
+                  <div class="flex items-center space-x-1"><span>Condición de pago</span><span id="sortIcon_condicionPago">↕</span></div>
+                </th>
               </tr>
             </thead>
             <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700">
               <tr>
-                <td colspan="17" class="p-4 text-center text-slate-400">
+                <td colspan="18" class="p-4 text-center text-slate-400">
                   <div class="space-y-3 text-left"><div class="fin-skel" style="width:92%"></div><div class="fin-skel" style="width:78%"></div><div class="fin-skel" style="width:85%"></div><div class="fin-skel" style="width:64%"></div><div class="fin-skel" style="width:88%"></div></div>
                   <p class="font-medium text-slate-500 mt-3 text-[11px]">Conectando con Google Sheets...</p>
                 </td>
@@ -777,6 +784,7 @@
         <button id="subTabBtnUsers" onclick="switchAdminSubTab('users')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Mapeo de Usuarios (Hoja USUARIO)</button>
         <button id="subTabBtnRates" onclick="switchAdminSubTab('rates')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Cotizaciones Diarias ($ ARS)</button>
         <button id="subTabBtnEstados" onclick="switchAdminSubTab('estados')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Estados</button>
+        <button id="subTabBtnCondiciones" onclick="switchAdminSubTab('condiciones')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Condiciones de pago</button>
         <button id="subTabBtnSecurity" onclick="switchAdminSubTab('security')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Google Sheets & Seguridad</button>
       </div>
 
@@ -803,6 +811,29 @@
             </table>
           </div>
           <p class="text-[11px] text-slate-500">Renombrar un estado actualiza las PC que lo tienen. No se puede quitar un estado en uso: reasigná esas PC primero con la edición masiva.</p>
+        </div>
+
+        <div id="subTabCondicionesContainer" class="hidden space-y-4 text-xs">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">Condiciones de pago</h4>
+              <p class="text-slate-500 max-w-2xl mt-1">Opciones del desplegable <b>Condición de pago</b> en la tabla, la edición masiva y el formulario. El orden de esta lista es el orden del desplegable.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="finResetCondicionesDraft()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">Descartar cambios</button>
+              <button type="button" id="finAddCondBtn" onclick="finAddCondicionRow()" class="px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold disabled:opacity-50">+ Agregar opción</button>
+              <button type="button" id="finSaveCondBtn" onclick="finSaveCondiciones()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold disabled:opacity-50">Guardar opciones</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl max-w-2xl">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide">
+                <tr><th class="p-2">Orden</th><th class="p-2">Opción</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
+              </thead>
+              <tbody id="finCondBody"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500">Renombrar una opción actualiza las PC que la tienen. No se puede quitar una opción en uso: reasigná esas PC primero con la edición masiva.</p>
         </div>
 
         <!-- SUB-PESTAÑA 1: EDICIÓN DE COMPROBANTES -->
@@ -933,6 +964,11 @@
                   <div>
                     <label class="block font-semibold text-slate-700 mb-1">Comprador Asignado</label>
                     <select id="adminInputComprador" class="w-full rounded-xl border border-slate-300 p-2 bg-white outline-none"><option value="">-- Sin comprador --</option></select>
+                  </div>
+
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1" for="adminInputCondicionPago">Condición de pago</label>
+                    <select id="adminInputCondicionPago" class="w-full rounded-xl border border-slate-300 p-2 bg-white outline-none"><option value="">-- Sin condición de pago --</option></select>
                   </div>
 
                   <div>
@@ -1167,7 +1203,7 @@
     <section><h3 class="font-bold">Organizar columnas</h3><p>Elegí un campo y movelo a izquierda/derecha desde el control sobre la tabla. El cambio afecta únicamente la vista de este navegador, no las columnas de Google Sheets. El número de PC permanece fijo.</p></section>
     <section><h3 class="font-bold">Edición y seguridad</h3><p>Ingresá al modo administrador con la contraseña habilitada por Apps Script. Seleccioná Editar en la PC. Prioridad admite Urgente, Alta o Intermedio; Comprador se elige de los activos. Guardar espera confirmación del servidor y vuelve a cargar la base.</p></section>
     <section><h3 class="font-bold">Estado de aprobación</h3><p>El Estado no viene de Finnegans: lo asigna un responsable. Toda PC nueva entra como Pendiente de Aprobación y luego puede pasar a Aprobado, En stand by o Rechazado. La lista se modifica en Panel de Gestión → Estados (agregar, quitar, renombrar, color, si habilita la compra y si exige semana). En stand by pide la semana yyyy-ss. La actividad de autorización de Finnegans se muestra solo como referencia.</p></section>
-    <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador y Estado (desplegables); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
+    <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador, Condición de pago y Estado (desplegables; las opciones de Condición de pago se administran en Panel de Gestión → Condiciones de pago); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
     <section><h3 class="font-bold">Presupuestos en USD o ARS</h3><p>El usuario ingresa moneda original, importe manual y fecha de presupuesto. El sistema busca la cotización oficial de venta en esa fecha o la última disponible anterior, y calcula la otra moneda. Nunca confundir fecha del pedido con fecha del presupuesto. Si no se obtiene una cotización verificable, no debe guardarse la conversión.</p></section>
     <section><h3 class="font-bold">Cargar reportes y reprocesar</h3><p>Los archivos de Finnegans se consolidan en master PC y master autorizaciones sin duplicar ítems. Reprocesar masters reconstruye los datos automáticos en Programacion PC, manteniendo íntegramente los campos de tratamiento manual existentes.</p></section>
     <section><h3 class="font-bold">Indicadores y compras realizadas</h3><p>Indicadores muestra cantidad y presupuesto por unidad, comprador y responsable, entre otros. Compras Realizadas reúne las PC con Aprobado y Compras verdadero. Exportar Excel conserva la estructura oficial de 14 campos.</p></section>
@@ -1528,7 +1564,7 @@
       order._displayDate = formatDisplayDate(order.fechaPedido);
       order._ymdDate = normalizeDateToYMD(order.fechaPedido);
       order.estado = finNormEstado(order.estado);
-      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.nombreUsuarioAlta || ''} ${order.prioridad} ${order.comprador} ${order.estado} ${order.reprogramacion} ${order.observaciones || ''}`.toLowerCase();
+      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.nombreUsuarioAlta || ''} ${order.prioridad} ${order.comprador} ${order.condicionPago || ''} ${order.estado} ${order.reprogramacion} ${order.observaciones || ''}`.toLowerCase();
       const alertInfo = finAlertInfo(order);
       order._age = alertInfo.age;
       order._ageLevel = alertInfo.level;
@@ -1548,8 +1584,8 @@
 
 
     // Orden visual por columna, sin tocar los índices ni el orden de Google Sheets.
-    const FIN_COLUMNS = ['Semana','Nro de PC','Fecha Pedido','En reprogramación con','Descripcion','Unidad','Responsable pedido','Prioridad','Presupuesto (usd)','Presupuesto ($)','Comprador','Estado','Reprogramacion','Acción','Usuario pedido','Compras','Observaciones'];
-    function finDefaultOrder(){return [0,1,2,3,4,5,14,6,7,8,9,10,11,15,12,16,13];}
+    const FIN_COLUMNS = ['Semana','Nro de PC','Fecha Pedido','En reprogramación con','Descripcion','Unidad','Responsable pedido','Prioridad','Presupuesto (usd)','Presupuesto ($)','Comprador','Estado','Reprogramacion','Acción','Usuario pedido','Compras','Observaciones','Condición de pago'];
+    function finDefaultOrder(){return [0,1,2,3,4,5,14,6,7,8,9,10,17,11,15,12,16,13];}
     const FIN_PC_COL = 1;
     window.finVisibleCols = FIN_COLUMNS.map((_,i)=>i);
     window.finDetailPC = null;
@@ -1557,20 +1593,27 @@
       const n = FIN_COLUMNS.length;
       const ok = v => Array.isArray(v) && v.length === n && new Set(v).size === n && v.every(x => Number.isInteger(x) && x >= 0 && x < n);
       try {
+        const v13 = JSON.parse(localStorage.getItem('finnegans_column_order_v13') || 'null');
+        if (ok(v13)) return v13;
+        const addCond = arr => { const out = arr.slice(); out.splice(out.indexOf(10) + 1, 0, 17); return out; };
         const v12 = JSON.parse(localStorage.getItem('finnegans_column_order_v12') || 'null');
-        if (ok(v12)) return v12;
+        if (Array.isArray(v12) && v12.length === 17 && new Set(v12).size === 17 && v12.every(x => Number.isInteger(x) && x >= 0 && x < 17)) {
+          const out = addCond(v12);
+          if (ok(out)) return out;
+        }
         const v8 = JSON.parse(localStorage.getItem('finnegans_column_order_v8') || 'null');
         if (Array.isArray(v8) && v8.length === 14 && new Set(v8).size === 14 && v8.every(x => Number.isInteger(x) && x >= 0 && x < 14)) {
           const out = v8.slice();
           out.splice(out.indexOf(5) + 1, 0, 14);
           out.splice(out.indexOf(11) + 1, 0, 15);
           out.splice(out.indexOf(13), 0, 16);
-          if (ok(out)) return out;
+          const out2 = addCond(out);
+          if (ok(out2)) return out2;
         }
       } catch (e) {}
       return finDefaultOrder();
     })();
-    function persistFinOrder(){try{localStorage.setItem('finnegans_column_order_v12',JSON.stringify(finOrder));}catch(e){}}
+    function persistFinOrder(){try{localStorage.setItem('finnegans_column_order_v13',JSON.stringify(finOrder));}catch(e){}}
     function setupColumnSelector(){
       const selector=document.getElementById('columnOrderSelector'); if(!selector) return;
       const old=selector.value;
@@ -1606,6 +1649,7 @@
       const prioFilter = document.getElementById('filterPrioridad')?.value || '';
       const estFilter = document.getElementById('filterEstado')?.value || '';
       const alertFilter = document.getElementById('filterAlerta')?.value || '';
+      const condFilter = document.getElementById('filterCondicion')?.value || '';
       const datePreset = document.getElementById('filterDatePreset')?.value || 'all';
       const dateFrom = document.getElementById('filterDateFrom')?.value || '';
       const dateTo = document.getElementById('filterDateTo')?.value || '';
@@ -1630,6 +1674,8 @@
         if (alertFilter === 'atencion' && item._ageLevel !== 'critica' && item._ageLevel !== 'atencion') return false;
         if (alertFilter === 'reprogVencida' && !item._reprogVencida) return false;
         if (alertFilter === 'sinResponsable' && String(item.responsablePedido || '').trim()) return false;
+        if (condFilter === '__none' && String(item.condicionPago || '').trim()) return false;
+        if (condFilter && condFilter !== '__none' && String(item.condicionPago || '').toLowerCase() !== condFilter.toLowerCase()) return false;
 
         return true;
       });
@@ -1697,7 +1743,7 @@
       } else if (paginatedItems.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="17" class="p-8 text-center text-slate-400">
+            <td colspan="18" class="p-8 text-center text-slate-400">
               No se encontraron comprobantes activos con los filtros o período seleccionados.
             </td>
           </tr>`;
@@ -1745,6 +1791,7 @@
               <td class="p-2.5 whitespace-nowrap text-slate-600">${finUserCell(item)}</td>
               <td class="p-2.5 whitespace-nowrap text-center">${finComprasCell(item)}</td>
               <td class="p-1.5 whitespace-nowrap text-center">${finObsCell(item)}</td>
+              <td class="p-2.5 whitespace-nowrap text-slate-700">${finInlineSelect(item,"condicionPago",item.condicionPago ? finEsc(item.condicionPago) : '<span class="text-slate-300">—</span>')}</td>
             </tr>
           `;
         }).join('');
@@ -2110,6 +2157,13 @@
       document.getElementById('adminInputCompras').checked = (pc.compras === true || pc.compras === 'TRUE' || pc.compras === 'true');
       const obsInput = document.getElementById('adminInputObservaciones');
       if (obsInput) obsInput.value = pc.observaciones || '';
+      const condSelect = document.getElementById('adminInputCondicionPago');
+      if (condSelect) {
+        finApplyCondicionesPago();
+        const cp = String(pc.condicionPago || '');
+        if (cp && ![...condSelect.options].some(o => o.value === cp)) { const opt = document.createElement('option'); opt.value = cp; opt.textContent = cp + ' (opción eliminada)'; condSelect.appendChild(opt); }
+        condSelect.value = cp;
+      }
             document.getElementById('adminInputSemanaReprog').value = pc.semanaReprogramada || '';
 
       toggleAdminSemanaReprog();
@@ -2308,6 +2362,8 @@
       pc.estado = estadoNuevo;
       const obsSave = document.getElementById('adminInputObservaciones');
       if (obsSave) pc.observaciones = obsSave.value.trim();
+      const condSave = document.getElementById('adminInputCondicionPago');
+      if (condSave) pc.condicionPago = condSave.value;
       
       const previousCompras = pc.compras;
       pc.compras = comprasNueva;
@@ -2518,7 +2574,7 @@
     }
 
     function switchAdminSubTab(subTab) {
-      ['Orders', 'Import', 'Users', 'Rates', 'Estados', 'Security'].forEach(t => {
+      ['Orders', 'Import', 'Users', 'Rates', 'Estados', 'Condiciones', 'Security'].forEach(t => {
         document.getElementById(`subTab${t}Container`)?.classList.add('hidden');
         const b = document.getElementById(`subTabBtn${t}`);
         if (b) b.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100";
@@ -2530,6 +2586,7 @@
         users: 'Users',
         rates: 'Rates',
         estados: 'Estados',
+        condiciones: 'Condiciones',
         security: 'Security'
       };
 
@@ -2542,6 +2599,7 @@
       else if (subTab === 'users') renderUsersTable();
       else if (subTab === 'rates') renderRatesTable();
       else if (subTab === 'estados') { window.finEstadosDraft = null; finRenderEstadosEditor(); }
+      else if (subTab === 'condiciones') { window.finCondDraft = null; finRenderCondicionesEditor(); }
     }
 
     function renderUsersTable() {
@@ -3122,6 +3180,7 @@
       setV('filterPrioridad', '');
       setV('filterEstado', '');
       setV('filterAlerta', '');
+      setV('filterCondicion', '');
       setV('filterDatePreset', 'all');
       applyDatePreset();
     }
@@ -3397,6 +3456,7 @@
         const result = await gasPost({ action: 'LOAD' }, false, url);
         if (result.status !== 'SUCCESS') throw new Error(result.message || 'Error de lectura.');
         if (Array.isArray(result.estadosConfig) && result.estadosConfig.length) window.finEstadosConfig = result.estadosConfig;
+        if (Array.isArray(result.condicionesPago)) { window.finCondicionesPagoList = result.condicionesPago; finApplyCondicionesPago(); }
         if (Array.isArray(result.compradoresActivos)) window.compradoresActivos = result.compradoresActivos;
         finApplyEstadosConfig();
 
@@ -3503,6 +3563,7 @@
         "Presupuesto (usd)": parseCurrencySafe(item.presupuestoUSD) !== null ? parseCurrencySafe(item.presupuestoUSD) : '',
         "Presupuesto ($)": parseCurrencySafe(item.presupuestoARS) !== null ? Math.round(parseCurrencySafe(item.presupuestoARS)) : '',
         "Comprador": item.comprador,
+        "Condición de pago": item.condicionPago || '',
         "Estado": item.estado,
         "Compras": finIsFinalized(item),
         "Reprogramacion": finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No',
@@ -3544,6 +3605,7 @@
       if(field==='prioridad') choices=['','Urgente','Alta','Intermedio'];
       if(field==='estado') choices=finEstados().map(e=>e.nombre);
       if(field==='comprador') choices=['',...(window.compradoresActivos||[])];
+      if(field==='condicionPago') choices=['',...finCondicionesPago()];
       if(!choices.includes(String(item[field]||'')) && item[field]) choices.unshift(String(item[field]));
       return '<select class="fin-inline" aria-label="'+finEsc(field)+'" data-fin-field="'+field+'" data-fin-pc="'+encodeURIComponent(item.nroPC)+'">'+choices.map(v=>'<option value="'+finEsc(v)+'" '+(v===String(item[field]||'')?'selected':'')+'>'+finEsc(v||'Sin asignar')+'</option>').join('')+'</select>';
     }
@@ -3580,7 +3642,7 @@
       const item=window.masterPCData.find(o=>o.nroPC===pcId); if(!item)return;
       window.finDetailPC=pcId;
       document.getElementById('finDetailTitle').textContent='Pedido '+pcId;
-      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.semanaReprogramada||'—'],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
+      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Condición de pago',item.condicionPago],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.semanaReprogramada||'—'],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
       document.getElementById('finDetailFields').innerHTML=fields.map(([k,v])=>'<div><strong>'+finEsc(k)+'</strong><span>'+finEsc(v==null||v===''?'—':v)+'</span></div>').join('');
       document.getElementById('finDetailEdit').textContent=window.isAdminAuthenticated?'Editar pedido':'Editar (requiere contraseña)';
       document.getElementById('finDetailOverlay').classList.add('fin-visible');
@@ -3701,6 +3763,7 @@
       const current = buyer.value || '__keep';
       buyer.innerHTML = '<option value="__keep">Comprador: sin cambio</option><option value="">Comprador: quitar</option>' + (window.compradoresActivos || []).map(n => `<option value="${finEsc(n)}">${finEsc(n)}</option>`).join('');
       buyer.value = [...buyer.options].some(o => o.value === current) ? current : '__keep';
+      finApplyCondicionesPago();
     }
     function finRefreshResponsablesList() {
       const list = document.getElementById('finResponsablesList');
@@ -3726,6 +3789,8 @@
       const resp = document.getElementById('finBulkResponsable').value.trim();
       if (prio !== '__keep') changes.prioridad = prio;
       if (buyer !== '__keep') changes.comprador = buyer;
+      const cond = document.getElementById('finBulkCondicion')?.value ?? '__keep';
+      if (cond !== '__keep') changes.condicionPago = cond;
       if (estado !== '__keep') {
         if (finRequiereSemana(estado) && !finIsValidIsoWeek(semana)) { showToast(`Ingresá una semana ISO válida yyyy-ss para ${estado}.`); return; }
         changes.estado = estado;
@@ -3740,7 +3805,7 @@
       try {
         const result = await finPostBulk(pcs, changes, 'Edición masiva');
         finSelectedSet().clear();
-        ['finBulkPrioridad', 'finBulkComprador', 'finBulkEstado'].forEach(id => { document.getElementById(id).value = '__keep'; });
+        ['finBulkPrioridad', 'finBulkComprador', 'finBulkEstado', 'finBulkCondicion'].forEach(id => { const el = document.getElementById(id); if (el) el.value = '__keep'; });
         document.getElementById('finBulkSemana').value = '';
         document.getElementById('finBulkSemana').classList.add('hidden');
         document.getElementById('finBulkResponsable').value = '';
@@ -3792,6 +3857,7 @@
           <span>${finEsc(o.unidad || 'Sin unidad')}</span>
           <span>· ${o.responsablePedido ? finEsc(o.responsablePedido) : '<em class="text-rose-500">Sin responsable</em>'}</span>
           <span>· ${o.comprador ? finEsc(o.comprador) : '<em>Sin comprador</em>'}</span>
+          ${o.condicionPago ? `<span>· ${finEsc(o.condicionPago)}</span>` : ''}
           ${o.nombreUsuarioAlta ? `<span>· ${finEsc(o.nombreUsuarioAlta)}</span>` : ''}
           ${o.observaciones ? `<span class="fin-obs fin-obs-on" style="width:18px;height:18px" data-fin-tip="${finEsc(o.observaciones)}">${finObsIcon(true)}</span>` : ''}
         </div>
@@ -4350,6 +4416,117 @@
       }, true);
       finApplyEstadosConfig();
     })();
+    function finCondicionesPago() {
+      if (!Array.isArray(window.finCondicionesPagoList)) window.finCondicionesPagoList = ['Contado', 'A 30 días', 'A 60 días', 'A 90 días'];
+      return window.finCondicionesPagoList;
+    }
+    function finApplyCondicionesPago() {
+      const opts = finCondicionesPago().map(n => `<option value="${finEsc(n)}">${finEsc(n)}</option>`).join('');
+      const fill = (id, head) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = head + opts;
+        el.value = [...el.options].some(o => o.value === cur) ? cur : (el.options[0] ? el.options[0].value : '');
+      };
+      fill('filterCondicion', '<option value="">Todas las condiciones</option><option value="__none">Sin condición de pago</option>');
+      fill('finBulkCondicion', '<option value="__keep">Cond. pago: sin cambio</option><option value="">Cond. pago: quitar</option>');
+      fill('adminInputCondicionPago', '<option value="">-- Sin condición de pago --</option>');
+    }
+    function finCondicionesUsage() {
+      const map = {};
+      (window.masterPCData || []).forEach(o => {
+        const v = String(o.condicionPago || '').trim();
+        if (!v) return;
+        const canon = finCondicionesPago().find(c => c.toLowerCase() === v.toLowerCase()) || v;
+        map[canon] = (map[canon] || 0) + 1;
+      });
+      return map;
+    }
+    function finRenderCondicionesEditor() {
+      const body = document.getElementById('finCondBody');
+      if (!body) return;
+      if (!Array.isArray(window.finCondDraft)) window.finCondDraft = finCondicionesPago().map(n => ({ nombre: n, nombreAnterior: n }));
+      const d = window.finCondDraft;
+      const uso = finCondicionesUsage();
+      const admin = window.isAdminAuthenticated;
+      const dis = admin ? '' : 'disabled';
+      body.innerHTML = d.length ? d.map((c, i) => {
+        const n = uso[c.nombreAnterior] || 0;
+        return `<tr class="border-b border-slate-100">
+          <td class="p-2 whitespace-nowrap">
+            <button type="button" class="px-1.5 rounded hover:bg-slate-100" data-cond-move="-1" data-idx="${i}" ${dis || (i === 0 ? 'disabled' : '')} aria-label="Subir">▲</button>
+            <button type="button" class="px-1.5 rounded hover:bg-slate-100" data-cond-move="1" data-idx="${i}" ${dis || (i === d.length - 1 ? 'disabled' : '')} aria-label="Bajar">▼</button>
+          </td>
+          <td class="p-2"><input type="text" maxlength="40" value="${finEsc(c.nombre)}" data-idx="${i}" data-cond-name class="w-full min-w-[200px] rounded-lg border border-slate-300 px-2 py-1" ${dis} aria-label="Condición de pago"></td>
+          <td class="p-2 text-center font-mono ${n ? 'text-slate-800' : 'text-slate-400'}">${n}</td>
+          <td class="p-2 text-center"><button type="button" data-cond-del="${i}" class="text-rose-600 hover:text-rose-800 disabled:text-slate-300" ${dis || (n ? 'disabled title="En uso: reasigná esas PC primero"' : '')} aria-label="Quitar condición">✕</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="4" class="p-4 text-center text-slate-400">Sin opciones. Agregá al menos una.</td></tr>';
+      const save = document.getElementById('finSaveCondBtn');
+      const add = document.getElementById('finAddCondBtn');
+      if (save) save.disabled = !admin;
+      if (add) add.disabled = !admin || d.length >= 30;
+    }
+    function finAddCondicionRow() {
+      if (!Array.isArray(window.finCondDraft)) finRenderCondicionesEditor();
+      if (window.finCondDraft.length >= 30) return;
+      window.finCondDraft.push({ nombre: '', nombreAnterior: '' });
+      finRenderCondicionesEditor();
+      const inputs = document.querySelectorAll('#finCondBody input[data-cond-name]');
+      inputs[inputs.length - 1]?.focus();
+    }
+    function finResetCondicionesDraft() {
+      window.finCondDraft = null;
+      finRenderCondicionesEditor();
+    }
+    async function finSaveCondiciones() {
+      if (!window.isAdminAuthenticated) { showToast('Requiere acceso de edición.'); return; }
+      const draft = (window.finCondDraft || []).map(c => ({ nombre: String(c.nombre || '').replace(/\s+/g, ' ').trim(), nombreAnterior: c.nombreAnterior || '' })).filter(c => c.nombre);
+      const names = draft.map(c => c.nombre.toLowerCase());
+      if (new Set(names).size !== names.length) { showToast('Hay condiciones con el mismo nombre.'); return; }
+      if (draft.some(c => /^[=+\-@]/.test(c.nombre))) { showToast('Un nombre no puede empezar con = + - @.'); return; }
+      const btn = document.getElementById('finSaveCondBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await gasPost({ action: 'SAVE_CONDICIONES_PAGO', condiciones: draft }, true);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error');
+        window.finCondicionesPagoList = r.condicionesPago;
+        window.finCondDraft = null;
+        finApplyCondicionesPago();
+        finRenderCondicionesEditor();
+        showToast(r.message || 'Condiciones de pago guardadas.');
+        await syncWithGoogleSheets(true);
+      } catch (err) {
+        showToast('No se guardaron las condiciones: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = !window.isAdminAuthenticated;
+      }
+    }
+    (function finBindV13() {
+      const body = document.getElementById('finCondBody');
+      body?.addEventListener('input', e => {
+        const inp = e.target.closest('input[data-cond-name]');
+        if (inp) window.finCondDraft[Number(inp.dataset.idx)].nombre = inp.value;
+      });
+      body?.addEventListener('click', e => {
+        const mv = e.target.closest('[data-cond-move]');
+        const del = e.target.closest('[data-cond-del]');
+        const d = window.finCondDraft;
+        if (mv) {
+          const i = Number(mv.dataset.idx), j = i + Number(mv.dataset.condMove);
+          if (j < 0 || j >= d.length) return;
+          [d[i], d[j]] = [d[j], d[i]];
+          finRenderCondicionesEditor();
+        }
+        if (del) {
+          d.splice(Number(del.dataset.condDel), 1);
+          finRenderCondicionesEditor();
+        }
+      });
+      finApplyCondicionesPago();
+    })();
+
 
     finRenderColumnConfig();
 </script>
