@@ -114,6 +114,11 @@
     @keyframes finFlash{0%{background:#d1fae5}100%{background:transparent}}
     select.fin-inline[data-fin-field="estado"]{min-width:190px;}
     select.fin-inline[data-fin-field="condicionPago"]{min-width:130px;}
+    .fin-cell-btn.fin-reprog-btn{text-align:left;cursor:pointer;min-width:64px;min-height:24px;}
+    .fin-reprog-chip{display:inline-block;padding:1px 7px;border-radius:6px;background:#ede9fe;color:#5b21b6;font-weight:700;font-size:11px;}
+    .fin-reprog-date{margin-left:5px;font-size:10px;color:#64748b;font-family:ui-monospace,monospace;}
+    .fin-rate-meta{font-size:10px;color:#94a3b8;margin-left:4px;}
+    .fin-rate-old{color:#fbbf24;}
     .fin-estado{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap;}
     .fin-cell-btn{width:100%;text-align:right;border-radius:7px;padding:3px 6px;border:1px dashed transparent;font:inherit;color:inherit;cursor:text;}
     .fin-cell-btn:hover,.fin-cell-btn:focus-visible{border-color:#a5b4fc;background:#eef2ff;outline:none;}
@@ -1203,7 +1208,7 @@
     <section><h3 class="font-bold">Organizar columnas</h3><p>Elegí un campo y movelo a izquierda/derecha desde el control sobre la tabla. El cambio afecta únicamente la vista de este navegador, no las columnas de Google Sheets. El número de PC permanece fijo.</p></section>
     <section><h3 class="font-bold">Edición y seguridad</h3><p>Ingresá al modo administrador con la contraseña habilitada por Apps Script. Seleccioná Editar en la PC. Prioridad admite Urgente, Alta o Intermedio; Comprador se elige de los activos. Guardar espera confirmación del servidor y vuelve a cargar la base.</p></section>
     <section><h3 class="font-bold">Estado de aprobación</h3><p>El Estado no viene de Finnegans: lo asigna un responsable. Toda PC nueva entra como Pendiente de Aprobación y luego puede pasar a Aprobado, En stand by o Rechazado. La lista se modifica en Panel de Gestión → Estados (agregar, quitar, renombrar, color, si habilita la compra y si exige semana). En stand by pide la semana yyyy-ss. La actividad de autorización de Finnegans se muestra solo como referencia.</p></section>
-    <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador, Condición de pago y Estado (desplegables; las opciones de Condición de pago se administran en Panel de Gestión → Condiciones de pago); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
+    <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador, Condición de pago y Estado (desplegables; las opciones de Condición de pago se administran en Panel de Gestión → Condiciones de pago); Reprogramación (clic en la celda: número + días, semanas o meses; calcula la fecha desde hoy y marca Vencida cuando pasa); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
     <section><h3 class="font-bold">Presupuestos en USD o ARS</h3><p>El usuario ingresa moneda original, importe manual y fecha de presupuesto. El sistema busca la cotización oficial de venta en esa fecha o la última disponible anterior, y calcula la otra moneda. Nunca confundir fecha del pedido con fecha del presupuesto. Si no se obtiene una cotización verificable, no debe guardarse la conversión.</p></section>
     <section><h3 class="font-bold">Cargar reportes y reprocesar</h3><p>Los archivos de Finnegans se consolidan en master PC y master autorizaciones sin duplicar ítems. Reprocesar masters reconstruye los datos automáticos en Programacion PC, manteniendo íntegramente los campos de tratamiento manual existentes.</p></section>
     <section><h3 class="font-bold">Indicadores y compras realizadas</h3><p>Indicadores muestra cantidad y presupuesto por unidad, comprador y responsable, entre otros. Compras Realizadas reúne las PC con Aprobado y Compras verdadero. Exportar Excel conserva la estructura oficial de 14 campos.</p></section>
@@ -1564,7 +1569,7 @@
       order._displayDate = formatDisplayDate(order.fechaPedido);
       order._ymdDate = normalizeDateToYMD(order.fechaPedido);
       order.estado = finNormEstado(order.estado);
-      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.nombreUsuarioAlta || ''} ${order.prioridad} ${order.comprador} ${order.condicionPago || ''} ${order.estado} ${order.reprogramacion} ${order.observaciones || ''}`.toLowerCase();
+      order._searchBlob = `${order.semana} ${order.nroPC} ${order.fechaPedido} ${order.enReprogramacionCon} ${order.descripcion} ${order.unidad} ${order.responsablePedido || ''} ${order.nombreUsuarioAlta || ''} ${order.prioridad} ${order.comprador} ${order.condicionPago || ''} ${order.reprogPlazo || ''} ${order.estado} ${order.reprogramacion} ${order.observaciones || ''}`.toLowerCase();
       const alertInfo = finAlertInfo(order);
       order._age = alertInfo.age;
       order._ageLevel = alertInfo.level;
@@ -1756,10 +1761,6 @@
 
           const estadoBadge = finEstadoBadge(item.estado);
 
-          let reprogDisplay = '<span class="text-slate-400">No</span>';
-          if (finRequiereSemana(item.estado) && item.semanaReprogramada) {
-            reprogDisplay = `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">${finEsc(item.semanaReprogramada)}</span>`;
-          }
 
           const cotizTooltip = item.cotizacionAplicada ? `Tasa aplicada: 1 USD = $${item.cotizacionAplicada} ARS` : 'Presupuesto';
 
@@ -1786,7 +1787,7 @@
               <td class="p-2.5 whitespace-nowrap text-right font-mono font-black text-emerald-700" title="${cotizTooltip}">${finBudgetCell(item,'ars')}</td>
               <td class="p-2.5 whitespace-nowrap font-medium text-slate-700">${finInlineSelect(item,"comprador",item.comprador || "-")}</td>
               <td class="p-2.5 whitespace-nowrap">${finInlineSelect(item,"estado",estadoBadge)}</td>
-              <td class="p-2.5 whitespace-nowrap">${reprogDisplay}${item._reprogVencida ? '<span class="fin-overdue" title="La semana de reprogramación ya pasó">Vencida</span>' : ''}</td>
+              <td class="p-2.5 whitespace-nowrap">${finReprogCell(item)}</td>
               <td class="p-2.5 whitespace-nowrap text-center">${editBtn}</td>
               <td class="p-2.5 whitespace-nowrap text-slate-600">${finUserCell(item)}</td>
               <td class="p-2.5 whitespace-nowrap text-center">${finComprasCell(item)}</td>
@@ -1833,7 +1834,7 @@
         const ars = item._numARS !== undefined ? item._numARS : parseCurrencySafe(item.presupuestoARS);
         if (usd) totalUSD += usd;
         if (ars) totalARS += ars;
-        if (finRequiereSemana(item.estado)) waitingCount++;
+        if (finRequiereSemana(item.estado) || item.reprogPlazo) waitingCount++;
         if (!item.comprador || !item.prioridad) unassignedCount++;
       });
 
@@ -1942,12 +1943,12 @@
         if (finHabilitaCompra(o.estado)) approvedCount++;
         else if (finNormEstado(o.estado) === finEstadoDefault()) pendingCount++;
 
-        if (finRequiereSemana(o.estado)) {
+        if (finRequiereSemana(o.estado) || o.reprogPlazo) {
           waitingCount++;
-          if (o.semanaReprogramada) waitingWithWeeks++;
+          if (o.semanaReprogramada || o.reprogHasta) waitingWithWeeks++;
           const withWho = (o.enReprogramacionCon || 'Sin especificar').trim();
           reprogWithMap[withWho] = (reprogWithMap[withWho] || 0) + 1;
-          const wTarget = o.semanaReprogramada || 'Por definir';
+          const wTarget = o.semanaReprogramada || (o.reprogHasta ? finIsoWeekFromYMD(normalizeDateToYMD(o.reprogHasta)) : 'Por definir');
           reprogWeeksMap[wTarget] = (reprogWeeksMap[wTarget] || 0) + 1;
         }
 
@@ -3236,12 +3237,17 @@
     function updateLatestRateHeader() {
       const dates = Object.keys(window.dailyRatesMap || {}).sort().reverse();
       const latestDate = dates[0];
-      const latestRate = latestDate ? Number(window.dailyRatesMap[latestDate].rate) : null;
+      const latest = latestDate ? window.dailyRatesMap[latestDate] : null;
+      const latestRate = latest ? Number(latest.rate) : null;
       const el = document.getElementById('headerRateDisplay');
       if (el) {
-        el.innerText = latestRate && Number.isFinite(latestRate)
-          ? `$ ${latestRate.toLocaleString('es-AR', {minimumFractionDigits: 2})} ARS`
-          : 'Sin cotización';
+        if (latestRate && Number.isFinite(latestRate)) {
+          const old = latestDate < finTodayYMD();
+          el.innerHTML = `$ ${latestRate.toLocaleString('es-AR', {minimumFractionDigits: 2})} ARS<span class="fin-rate-meta ${old ? 'fin-rate-old' : ''}">${old ? 'últ. ' : ''}${finFmtYMD(latestDate).slice(0, 5)}</span>`;
+          el.parentElement.title = `Dólar oficial venta del ${finFmtYMD(latestDate)} · Fuente: ${latest.source || 'Histórico'}${old ? ' · Aún no hay cotización de hoy cargada' : ''}`;
+        } else {
+          el.textContent = 'Sin cotización';
+        }
       }
     }
     function getRateForDate(dateStr) {
@@ -3566,7 +3572,7 @@
         "Condición de pago": item.condicionPago || '',
         "Estado": item.estado,
         "Compras": finIsFinalized(item),
-        "Reprogramacion": finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No',
+        "Reprogramacion": item.reprogPlazo ? `${item.reprogPlazo} (hasta ${finFmtYMD(normalizeDateToYMD(item.reprogHasta))})` : (finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No'),
         "Observaciones": item.observaciones || ''
       }));
 
@@ -3642,7 +3648,7 @@
       const item=window.masterPCData.find(o=>o.nroPC===pcId); if(!item)return;
       window.finDetailPC=pcId;
       document.getElementById('finDetailTitle').textContent='Pedido '+pcId;
-      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Condición de pago',item.condicionPago],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.semanaReprogramada||'—'],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
+      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Condición de pago',item.condicionPago],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.reprogPlazo?(item.reprogPlazo+' (hasta '+finFmtYMD(normalizeDateToYMD(item.reprogHasta))+')'):(item.semanaReprogramada||'No')],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
       document.getElementById('finDetailFields').innerHTML=fields.map(([k,v])=>'<div><strong>'+finEsc(k)+'</strong><span>'+finEsc(v==null||v===''?'—':v)+'</span></div>').join('');
       document.getElementById('finDetailEdit').textContent=window.isAdminAuthenticated?'Editar pedido':'Editar (requiere contraseña)';
       document.getElementById('finDetailOverlay').classList.add('fin-visible');
@@ -3706,7 +3712,8 @@
       const t = finAgingThresholds();
       const level = age === null ? 'none' : (age > t.crit ? 'critica' : (age > t.warn ? 'atencion' : 'ok'));
       const semana = String(order.semanaReprogramada || '');
-      const reprogVencida = finRequiereSemana(order.estado) && /^\d{4}-\d{2}$/.test(semana) && semana < finIsoWeekFromYMD(finTodayYMD());
+      const hastaR = normalizeDateToYMD(order.reprogHasta) || '';
+      const reprogVencida = (order.reprogPlazo && hastaR) ? hastaR < finTodayYMD() : (finRequiereSemana(order.estado) && /^\d{4}-\d{2}$/.test(semana) && semana < finIsoWeekFromYMD(finTodayYMD()));
       return { age, level, reprogVencida };
     }
     function finAgeBadge(order) {
@@ -3845,7 +3852,7 @@
       const prioCls = o.prioridad ? 'fin-prio-' + String(o.prioridad).toLowerCase().replace('intermedia', 'intermedio') : '';
       const sel = finSelectedSet().has(o.nroPC);
       const prio = o.prioridad ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${o.prioridad === 'Urgente' ? 'bg-rose-200 text-rose-900' : (o.prioridad === 'Alta' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${finEsc(o.prioridad)}</span>` : '';
-      const reprog = finRequiereSemana(o.estado) && o.semanaReprogramada ? `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded">${finEsc(o.semanaReprogramada)}</span>${o._reprogVencida ? '<span class="fin-overdue">Vencida</span>' : ''}` : '';
+      const reprog = finReprogInner(o, 'kanban');
       const usd = o._numUSD ? `<span class="font-mono font-bold text-indigo-700">${o._formattedUSD}</span>` : '';
       return `<div class="fin-kcard ${prioCls} ${sel ? 'fin-kselected' : ''}" draggable="${admin ? 'true' : 'false'}" data-kpc="${encodeURIComponent(o.nroPC)}">
         <div class="flex items-center justify-between gap-2">
@@ -4526,6 +4533,99 @@
       });
       finApplyCondicionesPago();
     })();
+    function finPlazoUnits() { return [['dias', 'Días'], ['semanas', 'Semanas'], ['meses', 'Meses']]; }
+    function finSumarPlazo(ymd, n, unidad) {
+      const p = String(ymd).split('-').map(Number);
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      if (unidad === 'dias') d.setUTCDate(d.getUTCDate() + n);
+      if (unidad === 'semanas') d.setUTCDate(d.getUTCDate() + n * 7);
+      if (unidad === 'meses') {
+        const dia = d.getUTCDate();
+        d.setUTCDate(1);
+        d.setUTCMonth(d.getUTCMonth() + n);
+        const ultimo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+        d.setUTCDate(Math.min(dia, ultimo));
+      }
+      return d.toISOString().slice(0, 10);
+    }
+    function finFmtYMD(ymd) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+    function finParsePlazo(txt) {
+      const m = /^(\d+)\s+(d[ií]as?|semanas?|mes(?:es)?)$/i.exec(String(txt || '').trim());
+      if (!m) return null;
+      const u = m[2].toLowerCase();
+      return { cantidad: Number(m[1]), unidad: u.startsWith('d') ? 'dias' : (u.startsWith('s') ? 'semanas' : 'meses') };
+    }
+    function finReprogInner(item, compact) {
+      const hasta = normalizeDateToYMD(item.reprogHasta) || '';
+      if (item.reprogPlazo) {
+        const vencida = hasta && hasta < finTodayYMD();
+        return `<span class="fin-reprog-chip">${finEsc(item.reprogPlazo)}</span>${hasta ? `<span class="fin-reprog-date" title="Reprogramada hasta ${finFmtYMD(hasta)}">→ ${compact ? finFmtYMD(hasta).slice(0, 5) : finFmtYMD(hasta)}</span>` : ''}${vencida ? '<span class="fin-overdue" title="La fecha de reprogramación ya pasó">Vencida</span>' : ''}`;
+      }
+      if (finRequiereSemana(item.estado) && item.semanaReprogramada) {
+        return `<span class="text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">${finEsc(item.semanaReprogramada)}</span>${item._reprogVencida ? '<span class="fin-overdue" title="La semana de reprogramación ya pasó">Vencida</span>' : ''}`;
+      }
+      return compact === 'kanban' ? '' : '<span class="text-slate-400">No</span>';
+    }
+    function finReprogCell(item) {
+      const inner = finReprogInner(item, true);
+      if (!window.isAdminAuthenticated) return inner;
+      return `<button type="button" class="fin-cell-btn fin-reprog-btn" data-fin-reprog="${encodeURIComponent(item.nroPC)}" aria-label="Editar reprogramación de ${finEsc(item.nroPC)}">${inner}</button>`;
+    }
+    function finOpenReprogPop(anchor, pcId) {
+      const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
+      if (!item) return;
+      const actual = finParsePlazo(item.reprogPlazo) || { cantidad: '', unidad: 'semanas' };
+      const hoy = finTodayYMD();
+      finOpenPop(anchor, `
+        <div class="flex items-center justify-between mb-2"><b class="text-slate-900">Reprogramación · ${finEsc(pcId)}</b><button type="button" class="text-slate-400 hover:text-slate-700" data-pop-close aria-label="Cerrar">✕</button></div>
+        <label class="block text-[11px] font-semibold text-slate-600">¿En cuánto tiempo se reprograma?</label>
+        <div class="flex gap-2 mt-1">
+          <input id="finPopPlazoN" type="number" inputmode="numeric" min="1" max="999" step="1" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 font-mono text-right" value="${actual.cantidad}" aria-label="Cantidad">
+          <div class="fin-seg flex-1" role="radiogroup" aria-label="Unidad">
+            ${finPlazoUnits().map(([v, l]) => `<label><input type="radio" name="finPopPlazoU" value="${v}" ${actual.unidad === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}
+          </div>
+        </div>
+        <p id="finPopPlazoHint" class="text-[11px] text-slate-500 mt-2"></p>
+        <div class="flex items-center justify-between gap-2 mt-3">
+          ${item.reprogPlazo ? '<button type="button" data-pop-clear class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold">Quitar (volver a No)</button>' : '<span></span>'}
+          <div class="flex gap-2"><button type="button" data-pop-close class="px-3 py-1.5 rounded-lg border border-slate-300">Cancelar</button><button type="button" data-pop-save class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Guardar</button></div>
+        </div>`, pop => {
+        const nEl = pop.querySelector('#finPopPlazoN');
+        const hint = pop.querySelector('#finPopPlazoHint');
+        const unit = () => pop.querySelector('input[name="finPopPlazoU"]:checked')?.value || 'semanas';
+        const valid = () => { const n = Number(nEl.value); return Number.isInteger(n) && n >= 1 && n <= 999; };
+        const preview = () => {
+          if (!valid()) { hint.textContent = 'Ingresá un número entero entre 1 y 999.'; return; }
+          const hasta = finSumarPlazo(hoy, Number(nEl.value), unit());
+          const dia = new Date(hasta + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', timeZone: 'UTC' });
+          hint.textContent = `Desde hoy hasta el ${dia} ${finFmtYMD(hasta)} (semana ${finIsoWeekFromYMD(hasta)})` + (finRequiereSemana(item.estado) ? '. También actualiza la semana de reprogramación.' : '.');
+        };
+        pop.querySelectorAll('input[name="finPopPlazoU"]').forEach(r => r.addEventListener('change', () => { preview(); nEl.focus(); }));
+        nEl.addEventListener('input', preview);
+        const save = async clear => {
+          if (!clear && !valid()) { showToast('Ingresá un número entero entre 1 y 999.'); nEl.focus(); return; }
+          const cell = anchor.closest('td');
+          finClosePop();
+          await finSaveField(pcId, 'reprogramacion', clear ? null : { cantidad: Number(nEl.value), unidad: unit() }, cell);
+        };
+        pop.querySelector('[data-pop-save]').addEventListener('click', () => save(false));
+        pop.querySelector('[data-pop-clear]')?.addEventListener('click', () => save(true));
+        nEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(false); } });
+        preview();
+        nEl.focus();
+        nEl.select();
+      });
+    }
+    (function finBindV14() {
+      document.addEventListener('click', e => {
+        const b = e.target.closest('[data-fin-reprog]');
+        if (b) { e.stopPropagation(); finOpenReprogPop(b, decodeURIComponent(b.dataset.finReprog)); }
+      });
+    })();
+
 
 
     finRenderColumnConfig();
