@@ -119,6 +119,11 @@
     .fin-reprog-date{margin-left:5px;font-size:10px;color:#64748b;font-family:ui-monospace,monospace;}
     .fin-rate-meta{font-size:10px;color:#94a3b8;margin-left:4px;}
     .fin-rate-old{color:#fbbf24;}
+    .fin-perfil{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;}
+    .fin-perfil-administrador{background:#312e81;color:#c7d2fe;}
+    .fin-perfil-compras{background:#064e3b;color:#a7f3d0;}
+    .fin-perfil-solicitante{background:#334155;color:#e2e8f0;}
+    #finLoginScreen{background:radial-gradient(1200px 600px at 20% 10%,rgba(79,70,229,.35),transparent),radial-gradient(900px 500px at 90% 90%,rgba(16,185,129,.18),transparent),#020617;}
     .fin-estado{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap;}
     .fin-cell-btn{width:100%;text-align:right;border-radius:7px;padding:3px 6px;border:1px dashed transparent;font:inherit;color:inherit;cursor:text;}
     .fin-cell-btn:hover,.fin-cell-btn:focus-visible{border-color:#a5b4fc;background:#eef2ff;outline:none;}
@@ -149,6 +154,38 @@
   <div id="finSyncChip" role="status" aria-live="polite"><span class="fin-ring"></span><span id="finSyncChipText">Sincronizando…</span></div>
   <div id="finTip" role="tooltip"></div>
   <div id="finPop" class="hidden" role="dialog" aria-label="Edición rápida"></div>
+  <div id="finLoginScreen" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4">
+    <form id="finLoginForm" class="bg-white rounded-3xl w-full max-w-sm p-7 shadow-2xl space-y-4" autocomplete="on">
+      <div class="flex items-center gap-3">
+        <div class="p-3 bg-indigo-600 rounded-2xl text-white"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg></div>
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Finnegans Compras · CMP</p>
+          <h1 class="font-black text-slate-900 text-lg leading-tight">Programación de Compras</h1>
+        </div>
+      </div>
+      <div>
+        <label for="finLoginUser" class="block text-[11px] font-semibold text-slate-700 mb-1">Usuario</label>
+        <input id="finLoginUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" class="w-full text-sm rounded-xl border border-slate-300 p-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div>
+        <label for="finLoginPass" class="block text-[11px] font-semibold text-slate-700 mb-1">Contraseña</label>
+        <input id="finLoginPass" name="password" type="password" autocomplete="current-password" class="w-full text-sm rounded-xl border border-slate-300 p-2.5 outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <p id="finLoginError" class="hidden text-rose-600 text-[11px] font-semibold" role="alert"></p>
+      <button type="submit" id="finLoginBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-70 text-white text-sm font-bold py-2.5 rounded-xl transition">Ingresar</button>
+      <p class="text-[10px] text-slate-400 text-center">¿No tenés usuario? Pedilo al administrador de Compras.</p>
+    </form>
+  </div>
+  <div id="finPassModal" class="hidden fixed inset-0 z-[85] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <form class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-3 text-xs" onsubmit="event.preventDefault(); finChangeMyPass();">
+      <h3 class="font-black text-slate-900 text-base">Cambiar mi contraseña</h3>
+      <div><label for="finPassActual" class="block font-semibold text-slate-700 mb-1">Contraseña actual</label><input id="finPassActual" type="password" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 p-2.5"></div>
+      <div><label for="finPassNueva" class="block font-semibold text-slate-700 mb-1">Nueva contraseña (mínimo 8)</label><input id="finPassNueva" type="password" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 p-2.5"></div>
+      <div><label for="finPassRepite" class="block font-semibold text-slate-700 mb-1">Repetir nueva contraseña</label><input id="finPassRepite" type="password" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 p-2.5"></div>
+      <p id="finPassError" class="hidden text-rose-600 font-semibold" role="alert"></p>
+      <div class="flex justify-end gap-2 pt-1"><button type="button" onclick="finCloseChangePass()" class="px-4 py-2 rounded-xl text-slate-500 hover:text-slate-800 font-semibold">Cancelar</button><button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl">Guardar</button></div>
+    </form>
+  </div>
 
   <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -225,12 +262,15 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <div id="adminBadgeUnlocked" class="hidden items-center space-x-1.5 text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded-lg text-xs font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Modo Edición Habilitado</span>
-            <button onclick="lockAdminMode()" class="text-[10px] underline ml-2 text-slate-300 hover:text-white">Bloquear</button>
+          <div id="finUserChip" class="hidden items-center gap-2 text-slate-200 bg-slate-800/80 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="finUserChipName" class="font-semibold max-w-[160px] truncate"></span>
+            <span id="finUserChipPerfil" class="fin-perfil"></span>
+            <button type="button" onclick="finOpenChangePass()" class="text-[10px] underline text-slate-400 hover:text-white">Contraseña</button>
+            <button type="button" onclick="finLogout()" class="text-[10px] underline text-slate-400 hover:text-white">Salir</button>
           </div>
-          <button onclick="requestAdminAccess('import')" class="px-3 py-1.5 rounded-lg font-semibold transition flex items-center space-x-1.5 text-amber-100 bg-slate-800/80 border border-slate-700 hover:text-white hover:bg-slate-700 text-xs">
+          <div id="adminBadgeUnlocked" class="hidden"></div>
+          <button id="finBtnImport" onclick="requestAdminAccess('import')" class="px-3 py-1.5 rounded-lg font-semibold transition flex items-center space-x-1.5 text-amber-100 bg-slate-800/80 border border-slate-700 hover:text-white hover:bg-slate-700 text-xs">
             <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
             <span>Cargar Reportes 🔒</span>
           </button>
@@ -595,7 +635,23 @@
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-mono">Panel Analítico</span>
           <h2 class="text-xl font-black text-slate-900 mt-1">Indicadores de Gestión de Compras</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Calculados a partir de las órdenes en gestión activa.</p>
+          <p class="text-xs text-slate-500 mt-0.5"><span id="metricsRangeLabel">Todo el histórico · fecha del pedido</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label for="metricsRangePreset" class="font-semibold text-slate-600">Rango:</label>
+          <select id="metricsRangePreset" onchange="finMetricsPreset(this.value)" class="rounded-xl border border-slate-300 py-1.5 px-2.5 bg-white text-slate-700 font-medium">
+            <option value="all">Todo el histórico</option>
+            <option value="month">Mes en curso</option>
+            <option value="30d">Últimos 30 días</option>
+            <option value="90d">Últimos 90 días</option>
+            <option value="year">Año en curso</option>
+            <option value="custom">Personalizado…</option>
+          </select>
+          <span id="metricsCustomRange" class="hidden items-center gap-1.5 inline-flex">
+            <input type="date" id="metricsFrom" onchange="finMetricsCustom()" class="border border-slate-300 rounded-lg p-1 text-[11px]" aria-label="Desde">
+            <span class="text-slate-400">a</span>
+            <input type="date" id="metricsTo" onchange="finMetricsCustom()" class="border border-slate-300 rounded-lg p-1 text-[11px]" aria-label="Hasta">
+          </span>
         </div>
         <div class="flex items-center space-x-2">
           <span id="metricsTotalOrdersPill" class="px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl font-bold font-mono text-xs">0 órdenes</span>
@@ -709,7 +765,7 @@
               <div id="containerReprogWeeks" class="grid grid-cols-2 gap-2 text-xs"></div>
             </div>
             <div class="pt-2 border-t border-slate-100">
-              <span class="text-[11px] font-semibold text-slate-500 block mb-1">Carga por Comprador:</span>
+              <span class="text-[11px] font-semibold text-slate-500 block mb-1">Carga e importe por Comprador (rango seleccionado):</span>
               <div id="containerBuyersDist" class="grid grid-cols-2 gap-2 text-xs"></div>
             </div>
           </div>
@@ -787,6 +843,7 @@
           <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
         </button>
         <button id="subTabBtnUsers" onclick="switchAdminSubTab('users')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Mapeo de Usuarios (Hoja USUARIO)</button>
+        <button id="subTabBtnAppUsers" onclick="switchAdminSubTab('appusers')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Usuarios App</button>
         <button id="subTabBtnRates" onclick="switchAdminSubTab('rates')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Cotizaciones Diarias ($ ARS)</button>
         <button id="subTabBtnEstados" onclick="switchAdminSubTab('estados')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Estados</button>
         <button id="subTabBtnCondiciones" onclick="switchAdminSubTab('condiciones')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Condiciones de pago</button>
@@ -816,6 +873,27 @@
             </table>
           </div>
           <p class="text-[11px] text-slate-500">Renombrar un estado actualiza las PC que lo tienen. No se puede quitar un estado en uso: reasigná esas PC primero con la edición masiva.</p>
+        </div>
+
+        <div id="subTabAppUsersContainer" class="hidden space-y-4 text-xs">
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm">Usuarios de la aplicación</h4>
+            <p class="text-slate-500 max-w-3xl mt-1">Cada persona entra con su usuario y contraseña; el historial registra quién hizo cada cambio. <b>Administrador</b>: todo. <b>Compras</b>: solo presupuesto (importe), reprogramación (plazo), observaciones y compra finalizada. <b>Solicitante</b>: solo lectura de la planilla, filtros y rango de fechas.</p>
+          </div>
+          <form class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-end bg-slate-50 p-3 rounded-2xl border border-slate-200" onsubmit="event.preventDefault(); finCreateAppUser();">
+            <div><label for="finNewUserUser" class="block font-semibold text-slate-700 mb-1">Usuario</label><input id="finNewUserUser" autocomplete="off" autocapitalize="none" placeholder="jperez" class="w-full rounded-lg border border-slate-300 px-2 py-1.5"></div>
+            <div><label for="finNewUserName" class="block font-semibold text-slate-700 mb-1">Nombre y apellido</label><input id="finNewUserName" autocomplete="off" placeholder="Juan Pérez" class="w-full rounded-lg border border-slate-300 px-2 py-1.5"></div>
+            <div><label for="finNewUserPerfil" class="block font-semibold text-slate-700 mb-1">Perfil</label><select id="finNewUserPerfil" class="w-full rounded-lg border border-slate-300 px-2 py-1.5"><option>Compras</option><option>Solicitante</option><option>Administrador</option></select></div>
+            <div><label for="finNewUserPass" class="block font-semibold text-slate-700 mb-1">Contraseña inicial</label><input id="finNewUserPass" type="password" autocomplete="new-password" placeholder="mínimo 8" class="w-full rounded-lg border border-slate-300 px-2 py-1.5"></div>
+            <button type="submit" id="finNewUserBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg px-3 py-2 disabled:opacity-60">+ Crear usuario</button>
+          </form>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left">
+              <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide"><tr><th class="p-2">Usuario</th><th class="p-2">Nombre</th><th class="p-2">Perfil</th><th class="p-2 text-center">Activo</th><th class="p-2">Último acceso</th><th class="p-2"></th></tr></thead>
+              <tbody id="finAppUsersBody"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500">Las contraseñas se guardan cifradas en la hoja <b>Usuarios App</b> y no se pueden ver: si alguien la olvida, usá "Restablecer clave". El usuario <b>admin</b> usa la contraseña de administración general y no aparece en esta lista.</p>
         </div>
 
         <div id="subTabCondicionesContainer" class="hidden space-y-4 text-xs">
@@ -1207,6 +1285,8 @@
     <section><h3 class="font-bold">Programación PC (Activas)</h3><p>Pedidos pendientes, aprobados sin compra finalizada o en espera. Podés buscar por número, comprador, unidad y responsable, filtrar por semana, estado y prioridad, y ordenar por encabezados. El Nro de PC queda fijo al desplazarte horizontalmente.</p></section>
     <section><h3 class="font-bold">Organizar columnas</h3><p>Elegí un campo y movelo a izquierda/derecha desde el control sobre la tabla. El cambio afecta únicamente la vista de este navegador, no las columnas de Google Sheets. El número de PC permanece fijo.</p></section>
     <section><h3 class="font-bold">Edición y seguridad</h3><p>Ingresá al modo administrador con la contraseña habilitada por Apps Script. Seleccioná Editar en la PC. Prioridad admite Urgente, Alta o Intermedio; Comprador se elige de los activos. Guardar espera confirmación del servidor y vuelve a cargar la base.</p></section>
+    <section><h3 class="font-bold">Usuarios y perfiles</h3><p>Para usar la app hay que ingresar con usuario y contraseña. Administrador: acceso total. Compras: puede cargar presupuestos (importe), plazo de reprogramación, observaciones y marcar la compra como finalizada. Solicitante: solo consulta la planilla, con filtros y rango de fechas (Período → Rango personalizado). Cada uno puede cambiar su contraseña desde su nombre en el encabezado. La sesión dura 6 horas desde la última actividad.</p></section>
+    <section><h3 class="font-bold">Indicadores por rango de fechas</h3><p>En Indicadores y Métricas elegí un rango (mes en curso, últimos 30 o 90 días, año en curso o personalizado). Todas las métricas se calculan sobre las PC cuya fecha de pedido cae en ese rango, incluido el importe total por comprador (activas, finalizadas y total en USD y $).</p></section>
     <section><h3 class="font-bold">Estado de aprobación</h3><p>El Estado no viene de Finnegans: lo asigna un responsable. Toda PC nueva entra como Pendiente de Aprobación y luego puede pasar a Aprobado, En stand by o Rechazado. La lista se modifica en Panel de Gestión → Estados (agregar, quitar, renombrar, color, si habilita la compra y si exige semana). En stand by pide la semana yyyy-ss. La actividad de autorización de Finnegans se muestra solo como referencia.</p></section>
     <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador, Condición de pago y Estado (desplegables; las opciones de Condición de pago se administran en Panel de Gestión → Condiciones de pago); Reprogramación (clic en la celda: número + días, semanas o meses; calcula la fecha desde hoy y marca Vencida cuando pasa); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
     <section><h3 class="font-bold">Presupuestos en USD o ARS</h3><p>El usuario ingresa moneda original, importe manual y fecha de presupuesto. El sistema busca la cotización oficial de venta en esa fecha o la última disponible anterior, y calcula la otra moneda. Nunca confundir fecha del pedido con fecha del presupuesto. Si no se obtiene una cotización verificable, no debe guardarse la conversión.</p></section>
@@ -1513,6 +1593,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const hasSession = !!finStoredSession();
+      if (!hasSession) { try { localStorage.removeItem('finnegans_orders_cache'); localStorage.removeItem('finnegans_user_units'); } catch (e) {} }
       const hasLocalData = loadStateFromLocalStorage();
       
       const rateDateInput = document.getElementById('adminRateDate');
@@ -1524,8 +1606,8 @@
       renderCompletedTable();
       renderMetricsDashboard();
 
-      // SINCRONIZACIÓN AUTOMÁTICA EN SEGUNDO PLANO DESDE EL PRIMER SEGUNDO
-      syncWithGoogleSheets(true, window.googleAppsScriptUrl);
+      if (hasSession) syncWithGoogleSheets(true, window.googleAppsScriptUrl);
+      else finShowLogin('');
     });
 
     function switchMainTab(tab) {
@@ -1764,7 +1846,7 @@
 
           const cotizTooltip = item.cotizacionAplicada ? `Tasa aplicada: 1 USD = $${item.cotizacionAplicada} ARS` : 'Presupuesto';
 
-          const editBtn = `
+          const editBtn = !window.isAdminAuthenticated ? '' : `
             <button onclick="handleQuickEditClick('${item.nroPC}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg ${window.isAdminAuthenticated ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'} transition flex items-center space-x-1 mx-auto">
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
               <span>${window.isAdminAuthenticated ? 'Editar' : 'Editar 🔒'}</span>
@@ -1916,8 +1998,11 @@
     }
 
     function renderMetricsDashboard() {
-      const activeOrders = window.masterPCData.filter(i => !finIsFinalized(i));
+      const activeOrders = window.masterPCData.filter(i => !finIsFinalized(i) && finMetricsInRange(i));
+      const doneInRange = window.masterPCData.filter(i => finIsFinalized(i) && finMetricsInRange(i));
       const totalActive = activeOrders.length;
+      const rangeLabel = document.getElementById('metricsRangeLabel');
+      if (rangeLabel) rangeLabel.textContent = finMetricsRangeLabel();
       let totalBudgetUSD = 0;
       let totalBudgetARS = 0;
       let approvedCount = 0;
@@ -1965,7 +2050,7 @@
         else sinResponsableCount++;
       });
 
-      const totalCompleted = window.masterPCData.length - totalActive;
+      const totalCompleted = doneInRange.length;
 
       const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
       setEl('metricsTotalOrdersPill', `${totalActive} órdenes activas`);
@@ -2075,16 +2160,7 @@
         `).join('') || '<p class="text-xs text-slate-400 col-span-2">Sin semanas programadas</p>';
       }
 
-      const containerBuyersDist = document.getElementById('containerBuyersDist');
-      if (containerBuyersDist) {
-        const sortedBuyers = Object.entries(buyersMap).sort((a, b) => b[1] - a[1]);
-        containerBuyersDist.innerHTML = sortedBuyers.map(([buyer, cnt]) => `
-          <div class="p-2 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
-            <span class="font-semibold text-slate-700 text-xs truncate">${buyer}</span>
-            <span class="font-mono font-bold text-slate-900 text-xs ml-2">${cnt}</span>
-          </div>
-        `).join('');
-      }
+      finRenderBuyerTotals(activeOrders, doneInRange);
     }
 
     function handleQuickEditClick(nroPC) {
@@ -2092,7 +2168,7 @@
         openAdminPanelModal();
         selectAdminOrderForEdit(nroPC);
       } else {
-        openAdminAuthModal();
+        finDenyPanel();
       }
     }
 
@@ -2459,18 +2535,24 @@
       if (window.isAdminAuthenticated) openAdminPanelModal();
       else openAdminAuthModal();
     }
+    function finDenyPanel() {
+      if (!finSession()) finShowLogin('Ingresá con tu usuario.');
+      else showToast(`Tu perfil (${finPerfil()}) no tiene acceso al Panel de Gestión.`);
+    }
 
     function requestAdminAccess(targetSubTab = 'orders') {
       if (window.isAdminAuthenticated) {
         openAdminPanelModal();
         switchAdminSubTab(targetSubTab);
       } else {
-        window._pendingSubTab = targetSubTab;
-        openAdminAuthModal();
+        finDenyPanel();
       }
     }
 
     function openAdminAuthModal() {
+      finDenyPanel();
+    }
+    function openAdminAuthModalLegacy() {
       document.getElementById('inputAdminPassword').value = '';
       document.getElementById('authErrorMessage').classList.add('hidden');
       document.getElementById('adminAuthModal').classList.remove('hidden');
@@ -2521,12 +2603,7 @@
       }
     }
     function lockAdminMode() {
-      window.isAdminAuthenticated = false;
-      window.adminPasswordSession = '';
-      if (window.finSelected) window.finSelected.clear();
-      closeAdminPanelModal();
-      updateAdminUIState();
-      showToast('Modo edición bloqueado.');
+      finLogout();
     }
 
     function updateAdminUIState() {
@@ -2552,10 +2629,11 @@
         showToast('La contraseña debe tener al menos 8 caracteres.');
         return;
       }
+      const actual = prompt('Contraseña de administración ACTUAL (usuario admin):');
+      if (actual === null) return;
       try {
-        const result = await gasPost({ action: 'CHANGE_PASSWORD', newPassword: newP }, true);
+        const result = await gasPost({ action: 'CHANGE_PASSWORD', actual, newPassword: newP }, true);
         if (result.status !== 'SUCCESS') throw new Error(result.message || 'No se pudo cambiar la contraseña.');
-        window.adminPasswordSession = newP;
         document.getElementById('inputNewAdminPass').value = '';
         showToast('Contraseña actualizada con éxito.');
       } catch (err) {
@@ -2575,7 +2653,7 @@
     }
 
     function switchAdminSubTab(subTab) {
-      ['Orders', 'Import', 'Users', 'Rates', 'Estados', 'Condiciones', 'Security'].forEach(t => {
+      ['Orders', 'Import', 'Users', 'AppUsers', 'Rates', 'Estados', 'Condiciones', 'Security'].forEach(t => {
         document.getElementById(`subTab${t}Container`)?.classList.add('hidden');
         const b = document.getElementById(`subTabBtn${t}`);
         if (b) b.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100";
@@ -2588,6 +2666,7 @@
         rates: 'Rates',
         estados: 'Estados',
         condiciones: 'Condiciones',
+        appusers: 'AppUsers',
         security: 'Security'
       };
 
@@ -2601,6 +2680,7 @@
       else if (subTab === 'rates') renderRatesTable();
       else if (subTab === 'estados') { window.finEstadosDraft = null; finRenderEstadosEditor(); }
       else if (subTab === 'condiciones') { window.finCondDraft = null; finRenderCondicionesEditor(); }
+      else if (subTab === 'appusers') finLoadAppUsers();
     }
 
     function renderUsersTable() {
@@ -3340,11 +3420,12 @@
       const url = sanitizeGasUrl(customUrl || window.googleAppsScriptUrl);
       if (!url) throw new Error('URL de Apps Script no configurada.');
       const body = Object.assign({}, payload);
-      if (requireAdmin) {
-        if (!window.adminPasswordSession) throw new Error('Sesión de administración no autenticada.');
-        body.adminPassword = window.adminPasswordSession;
-        body.editor = window.finEditorName || '';
+      const ses = finSession();
+      if (payload.action !== 'LOGIN') {
+        if (!ses) { finHandleAuthRequired('Ingresá con tu usuario para continuar.'); throw new Error('Sesión no iniciada.'); }
+        body.token = ses.token;
       }
+      if (requireAdmin && !ses) throw new Error('Sesión no iniciada.');
       const finDone = finBusy(payload.action === 'LOAD' ? 'Sincronizando con Google Sheets…' : (payload.action === 'GET_HISTORY' ? 'Cargando historial…' : 'Guardando en Google Sheets…'));
       let response, result;
       try {
@@ -3358,8 +3439,11 @@
       } finally {
         finDone();
       }
-      if (result.status === 'UNAUTHORIZED' || result.status === 'ADMIN_NOT_CONFIGURED') {
-        if (requireAdmin) lockAdminMode();
+      if (result.status === 'AUTH_REQUIRED') {
+        finHandleAuthRequired(result.message);
+        throw new Error(result.message || 'Sesión vencida.');
+      }
+      if (result.status === 'FORBIDDEN' || (payload.action !== 'LOGIN' && (result.status === 'UNAUTHORIZED' || result.status === 'ADMIN_NOT_CONFIGURED'))) {
         throw new Error(result.message || 'Acceso no autorizado.');
       }
       return result;
@@ -3463,6 +3547,10 @@
         if (result.status !== 'SUCCESS') throw new Error(result.message || 'Error de lectura.');
         if (Array.isArray(result.estadosConfig) && result.estadosConfig.length) window.finEstadosConfig = result.estadosConfig;
         if (Array.isArray(result.condicionesPago)) { window.finCondicionesPagoList = result.condicionesPago; finApplyCondicionesPago(); }
+        if (result.sesion && finSession()) {
+          const cur = finSession();
+          if (cur.perfil !== result.sesion.perfil || cur.nombre !== result.sesion.nombre) finApplySession(Object.assign({}, cur, result.sesion));
+        }
         if (Array.isArray(result.compradoresActivos)) window.compradoresActivos = result.compradoresActivos;
         finApplyEstadosConfig();
 
@@ -4058,7 +4146,7 @@
     }
     function finBudgetCell(item, moneda) {
       const txt = moneda === 'usd' ? item._formattedUSD : item._formattedARS;
-      if (!window.isAdminAuthenticated) return txt;
+      if (!finCan('presupuesto')) return txt;
       const orig = String(item.modoPresupuestoARS || 'usd').toLowerCase() === 'ars' ? 'ars' : 'usd';
       const has = !!(item._numUSD || item._numARS);
       const dot = has && orig === moneda ? '<span class="fin-orig" title="Moneda original del presupuesto">●</span>' : '';
@@ -4066,7 +4154,7 @@
     }
     function finComprasCell(item) {
       const done = finIsComprado(item);
-      if (!window.isAdminAuthenticated) return done ? '<span class="text-emerald-600 font-bold" title="Compra finalizada">✓</span>' : '';
+      if (!finCan('compras')) return done ? '<span class="text-emerald-600 font-bold" title="Compra finalizada">✓</span>' : '';
       const enabled = finHabilitaCompra(item.estado);
       const tip = enabled ? 'Marcar como compra finalizada' : 'Requiere un estado que habilite la compra (por ejemplo Aprobado)';
       return `<input type="checkbox" class="fin-compras-box" data-fin-compras="${encodeURIComponent(item.nroPC)}" ${done ? 'checked' : ''} ${enabled ? '' : 'disabled'} title="${tip}" aria-label="Compra finalizada ${finEsc(item.nroPC)}">`;
@@ -4076,7 +4164,7 @@
     }
     function finObsCell(item) {
       const t = String(item.observaciones || '').trim();
-      const admin = window.isAdminAuthenticated;
+      const admin = finCan('observaciones');
       if (!t && !admin) return '';
       return `<button type="button" class="fin-obs ${t ? 'fin-obs-on' : 'fin-obs-empty'}" data-fin-obs="${encodeURIComponent(item.nroPC)}" ${t ? `data-fin-tip="${finEsc(t)}"` : ''} aria-label="${t ? 'Observación: ' + finEsc(t.slice(0, 80)) : 'Agregar observación'}">${finObsIcon(!!t)}</button>`;
     }
@@ -4128,7 +4216,7 @@
       saveStateToLocalStorage();
     }
     async function finSaveField(pcId, campo, valor, cell) {
-      if (!window.isAdminAuthenticated) { showToast('Requiere acceso de edición.'); return false; }
+      if (!finCan(campo)) { showToast(`Tu perfil (${finPerfil() || 'sin sesión'}) no puede modificar este campo.`); return false; }
       const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
       if (!item) return false;
       cell?.classList.add('fin-saving');
@@ -4248,7 +4336,7 @@
       const item = (window.masterPCData || []).find(o => o.nroPC === pcId);
       if (!item) return;
       const t = String(item.observaciones || '');
-      if (!window.isAdminAuthenticated) {
+      if (!finCan('observaciones')) {
         if (!t) return;
         finOpenPop(anchor, `<div class="flex items-center justify-between mb-2"><b class="text-slate-900">Observación · ${finEsc(pcId)}</b><button type="button" class="text-slate-400 hover:text-slate-700" data-pop-close aria-label="Cerrar">✕</button></div><p class="whitespace-pre-wrap text-slate-700">${finEsc(t)}</p>`);
         return;
@@ -4571,7 +4659,7 @@
     }
     function finReprogCell(item) {
       const inner = finReprogInner(item, true);
-      if (!window.isAdminAuthenticated) return inner;
+      if (!finCan('reprogramacion')) return inner;
       return `<button type="button" class="fin-cell-btn fin-reprog-btn" data-fin-reprog="${encodeURIComponent(item.nroPC)}" aria-label="Editar reprogramación de ${finEsc(item.nroPC)}">${inner}</button>`;
     }
     function finOpenReprogPop(anchor, pcId) {
@@ -4619,6 +4707,296 @@
         nEl.select();
       });
     }
+    function finSessionKey() { return 'finnegans_session_v15'; }
+    function finSession() { return window.finSessionData || null; }
+    function finPerfil() { return (finSession() || {}).perfil || ''; }
+    function finCan(campo) {
+      const p = finPerfil();
+      if (p === 'Administrador') return true;
+      if (p === 'Compras') return ['presupuesto', 'reprogramacion', 'observaciones', 'compras'].includes(campo);
+      return false;
+    }
+    function finStoredSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(finSessionKey()) || 'null');
+        return s && /^[a-f0-9]{64}$/.test(s.token || '') ? s : null;
+      } catch (e) { return null; }
+    }
+    function finApplySession(s) {
+      window.finSessionData = s || null;
+      window.isAdminAuthenticated = !!(s && s.perfil === 'Administrador');
+      window.finEditorName = s ? (s.nombre || s.usuario) : '';
+      try {
+        if (s) localStorage.setItem(finSessionKey(), JSON.stringify(s));
+        else localStorage.removeItem(finSessionKey());
+      } catch (e) {}
+      if (!window.isAdminAuthenticated && window.finSelected) window.finSelected.clear();
+      finRenderSessionChrome();
+    }
+    function finRenderSessionChrome() {
+      const s = finSession();
+      const chip = document.getElementById('finUserChip');
+      if (chip) chip.classList.toggle('hidden', !s);
+      if (chip) chip.classList.toggle('flex', !!s);
+      const name = document.getElementById('finUserChipName');
+      const perfil = document.getElementById('finUserChipPerfil');
+      if (name) name.textContent = s ? s.nombre : '';
+      if (perfil) {
+        perfil.textContent = s ? s.perfil : '';
+        perfil.className = 'fin-perfil fin-perfil-' + (s ? s.perfil.toLowerCase() : 'x');
+      }
+      const admin = !!(s && s.perfil === 'Administrador');
+      ['finBtnImport', 'btnAdminAccess'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !admin));
+      document.getElementById('dbStatusBadge')?.toggleAttribute('disabled', !admin);
+      const lockIcon = document.getElementById('iconAdminLock');
+      if (lockIcon) { lockIcon.classList.toggle('text-emerald-400', admin); lockIcon.classList.toggle('text-amber-400', !admin); }
+      const lockDot = document.getElementById('badgeLockDot');
+      if (lockDot) lockDot.className = `w-2 h-2 rounded-full ${admin ? 'bg-emerald-400' : 'bg-amber-400'} absolute -top-0.5 -right-0.5 ring-2 ring-slate-900`;
+    }
+    function finShowLogin(msg) {
+      const scr = document.getElementById('finLoginScreen');
+      if (!scr) return;
+      scr.classList.remove('hidden');
+      const err = document.getElementById('finLoginError');
+      if (err) { err.textContent = msg || ''; err.classList.toggle('hidden', !msg); }
+      const btn = document.getElementById('finLoginBtn');
+      if (btn) { btn.disabled = false; btn.textContent = 'Ingresar'; }
+      setTimeout(() => (document.getElementById('finLoginUser')?.value ? document.getElementById('finLoginPass') : document.getElementById('finLoginUser'))?.focus(), 60);
+    }
+    function finHideLogin() { document.getElementById('finLoginScreen')?.classList.add('hidden'); }
+    function finClearLocalData() {
+      window.masterPCData = [];
+      window.currentFilteredOrders = [];
+      try { localStorage.removeItem('finnegans_orders_cache'); localStorage.removeItem('finnegans_user_units'); } catch (e) {}
+      if (typeof closeAdminPanelModal === 'function') closeAdminPanelModal();
+      if (typeof finCloseDetail === 'function') finCloseDetail();
+      renderTable();
+      renderCompletedTable();
+      renderMetricsDashboard();
+    }
+    function finHandleAuthRequired(msg) {
+      if (window.finHandlingAuth) return;
+      window.finHandlingAuth = true;
+      finApplySession(null);
+      finClearLocalData();
+      finShowLogin(msg || 'Tu sesión venció. Ingresá nuevamente.');
+      window.finHandlingAuth = false;
+    }
+    async function finLogin() {
+      const user = document.getElementById('finLoginUser').value.trim();
+      const pass = document.getElementById('finLoginPass').value;
+      const err = document.getElementById('finLoginError');
+      const btn = document.getElementById('finLoginBtn');
+      if (!user || !pass) { err.textContent = 'Ingresá usuario y contraseña.'; err.classList.remove('hidden'); return; }
+      btn.disabled = true;
+      btn.innerHTML = '<span class="fin-ring" style="display:inline-block;vertical-align:-2px;margin-right:6px"></span>Ingresando…';
+      try {
+        const r = await gasPost({ action: 'LOGIN', usuario: user, password: pass }, false);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'No se pudo ingresar.');
+        document.getElementById('finLoginPass').value = '';
+        finApplySession({ token: r.token, usuario: r.usuario, nombre: r.nombre, perfil: r.perfil });
+        finHideLogin();
+        showToast(r.message || 'Sesión iniciada.');
+        renderTable();
+        await syncWithGoogleSheets(false);
+      } catch (e) {
+        err.textContent = e.message;
+        err.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    }
+    async function finLogout() {
+      if (finSession()) { try { await gasPost({ action: 'LOGOUT' }, false); } catch (e) {} }
+      finApplySession(null);
+      finClearLocalData();
+      finShowLogin('');
+      showToast('Sesión cerrada.');
+    }
+    function finOpenChangePass() {
+      ['finPassActual', 'finPassNueva', 'finPassRepite'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('finPassError')?.classList.add('hidden');
+      document.getElementById('finPassModal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('finPassActual')?.focus(), 60);
+    }
+    function finCloseChangePass() { document.getElementById('finPassModal')?.classList.add('hidden'); }
+    async function finChangeMyPass() {
+      const actual = document.getElementById('finPassActual').value;
+      const nueva = document.getElementById('finPassNueva').value;
+      const rep = document.getElementById('finPassRepite').value;
+      const err = document.getElementById('finPassError');
+      const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
+      if (nueva.length < 8) return fail('La nueva contraseña debe tener al menos 8 caracteres.');
+      if (nueva !== rep) return fail('Las contraseñas nuevas no coinciden.');
+      try {
+        const r = await gasPost({ action: 'CHANGE_MY_PASSWORD', actual, nueva }, false);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'No se pudo cambiar la contraseña.');
+        finCloseChangePass();
+        showToast(r.message || 'Contraseña actualizada.');
+      } catch (e) { fail(e.message); }
+    }
+
+    async function finLoadAppUsers() {
+      const body = document.getElementById('finAppUsersBody');
+      if (!body) return;
+      body.innerHTML = '<tr><td colspan="6" class="p-4"><div class="fin-skel" style="width:70%"></div></td></tr>';
+      try {
+        const r = await gasPost({ action: 'LIST_APP_USERS' }, true);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error');
+        window.finAppUsers = r.usuarios || [];
+        window.finAppPerfiles = r.perfiles || ['Administrador', 'Compras', 'Solicitante'];
+        finRenderAppUsers();
+      } catch (e) {
+        body.innerHTML = `<tr><td colspan="6" class="p-4 text-rose-600">No se pudieron cargar los usuarios: ${finEsc(e.message)}</td></tr>`;
+      }
+    }
+    function finRenderAppUsers() {
+      const body = document.getElementById('finAppUsersBody');
+      if (!body) return;
+      const perfiles = window.finAppPerfiles || ['Administrador', 'Compras', 'Solicitante'];
+      const me = (finSession() || {}).usuario || '';
+      body.innerHTML = (window.finAppUsers || []).map((u, i) => {
+        const self = u.usuario.toLowerCase() === me.toLowerCase();
+        const acc = u.ultimoAcceso ? new Date(u.ultimoAcceso) : null;
+        return `<tr class="border-b border-slate-100" data-au="${i}">
+          <td class="p-2 font-mono font-bold text-slate-800">${finEsc(u.usuario)}${self ? ' <span class="text-[9px] text-indigo-600">(vos)</span>' : ''}</td>
+          <td class="p-2"><input type="text" maxlength="80" data-au-k="nombre" value="${finEsc(u.nombre)}" class="w-full min-w-[160px] rounded-lg border border-slate-300 px-2 py-1" aria-label="Nombre"></td>
+          <td class="p-2"><select data-au-k="perfil" class="rounded-lg border border-slate-300 px-2 py-1" ${self ? 'disabled' : ''} aria-label="Perfil">${perfiles.map(p => `<option ${p === u.perfil ? 'selected' : ''}>${p}</option>`).join('')}</select></td>
+          <td class="p-2 text-center"><input type="checkbox" data-au-k="activo" ${u.activo ? 'checked' : ''} ${self ? 'disabled' : ''} aria-label="Activo"></td>
+          <td class="p-2 text-slate-500 whitespace-nowrap">${acc && !isNaN(acc) ? acc.toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
+          <td class="p-2 whitespace-nowrap text-right">
+            <button type="button" data-au-save="${i}" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">Guardar</button>
+            <button type="button" data-au-reset="${i}" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">Restablecer clave</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Todavía no hay usuarios. Creá el primero arriba.</td></tr>';
+    }
+    async function finSaveAppUser(data, btn) {
+      if (btn) btn.disabled = true;
+      try {
+        const r = await gasPost(Object.assign({ action: 'SAVE_APP_USER' }, data), true);
+        if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error');
+        window.finAppUsers = r.usuarios || [];
+        finRenderAppUsers();
+        showToast(r.message || 'Usuario guardado.');
+        return true;
+      } catch (e) {
+        showToast('No se guardó: ' + e.message);
+        return false;
+      } finally {
+        if (btn && btn.isConnected) btn.disabled = false;
+      }
+    }
+    async function finCreateAppUser() {
+      const g = id => document.getElementById(id);
+      const data = { usuario: g('finNewUserUser').value.trim(), nombre: g('finNewUserName').value.trim(), perfil: g('finNewUserPerfil').value, password: g('finNewUserPass').value, activo: true };
+      if (!/^[A-Za-z0-9._-]{3,40}$/.test(data.usuario)) { showToast('Usuario: 3 a 40 caracteres (letras, números, punto, guion).'); return; }
+      if (data.nombre.length < 3) { showToast('Ingresá nombre y apellido.'); return; }
+      if (data.password.length < 8) { showToast('La contraseña inicial debe tener al menos 8 caracteres.'); return; }
+      if ((window.finAppUsers || []).some(u => u.usuario.toLowerCase() === data.usuario.toLowerCase())) { showToast('Ese usuario ya existe.'); return; }
+      if (await finSaveAppUser(data, g('finNewUserBtn'))) ['finNewUserUser', 'finNewUserName', 'finNewUserPass'].forEach(id => { g(id).value = ''; });
+    }
+
+    function finMetricsRange() {
+      if (!window.finMetricsRangeData) window.finMetricsRangeData = { preset: 'all', from: '', to: '' };
+      return window.finMetricsRangeData;
+    }
+    function finMetricsInRange(o) {
+      const r = finMetricsRange();
+      if (!r.from && !r.to) return true;
+      const ymd = o._ymdDate || normalizeDateToYMD(o.fechaPedido) || '';
+      if (!ymd) return false;
+      if (r.from && ymd < r.from) return false;
+      if (r.to && ymd > r.to) return false;
+      return true;
+    }
+    function finMetricsPreset(value) {
+      const r = finMetricsRange();
+      const hoy = finTodayYMD();
+      const [y, m] = hoy.split('-');
+      const minus = days => { const d = new Date(hoy + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - days); return d.toISOString().slice(0, 10); };
+      r.preset = value;
+      if (value === 'all') { r.from = ''; r.to = ''; }
+      if (value === 'month') { r.from = `${y}-${m}-01`; r.to = hoy; }
+      if (value === '30d') { r.from = minus(30); r.to = hoy; }
+      if (value === '90d') { r.from = minus(90); r.to = hoy; }
+      if (value === 'year') { r.from = `${y}-01-01`; r.to = hoy; }
+      const f = document.getElementById('metricsFrom');
+      const t = document.getElementById('metricsTo');
+      if (value !== 'custom') { if (f) f.value = r.from; if (t) t.value = r.to; }
+      document.getElementById('metricsCustomRange')?.classList.toggle('hidden', value !== 'custom');
+      renderMetricsDashboard();
+    }
+    function finMetricsCustom() {
+      const r = finMetricsRange();
+      r.preset = 'custom';
+      r.from = document.getElementById('metricsFrom')?.value || '';
+      r.to = document.getElementById('metricsTo')?.value || '';
+      if (r.from && r.to && r.from > r.to) { const t = r.from; r.from = r.to; r.to = t; }
+      renderMetricsDashboard();
+    }
+    function finMetricsRangeLabel() {
+      const r = finMetricsRange();
+      if (!r.from && !r.to) return 'Todo el histórico · fecha del pedido';
+      return `Pedidos del ${r.from ? finFmtYMD(r.from) : 'inicio'} al ${r.to ? finFmtYMD(r.to) : 'hoy'}`;
+    }
+    function finRenderBuyerTotals(activeInRange, doneInRange) {
+      const box = document.getElementById('containerBuyersDist');
+      if (!box) return;
+      const map = {};
+      const add = (o, k) => {
+        const b = (o.comprador || 'Sin comprador').trim();
+        const e = map[b] || (map[b] = { act: 0, usd: 0, ars: 0, fin: 0, finUsd: 0, finArs: 0 });
+        const usd = o._numUSD || 0, ars = o._numARS || 0;
+        if (k === 'act') { e.act++; e.usd += usd; e.ars += ars; } else { e.fin++; e.finUsd += usd; e.finArs += ars; }
+      };
+      activeInRange.forEach(o => add(o, 'act'));
+      doneInRange.forEach(o => add(o, 'fin'));
+      const rows = Object.entries(map).sort((a, b) => (b[1].usd + b[1].finUsd) - (a[1].usd + a[1].finUsd) || b[1].act - a[1].act);
+      const fmt = n => Math.round(n).toLocaleString('es-AR');
+      const tot = rows.reduce((t, [, e]) => { t.act += e.act; t.usd += e.usd; t.ars += e.ars; t.fin += e.fin; t.finUsd += e.finUsd; t.finArs += e.finArs; return t; }, { act: 0, usd: 0, ars: 0, fin: 0, finUsd: 0, finArs: 0 });
+      box.className = 'overflow-x-auto';
+      box.innerHTML = rows.length ? `<table class="w-full text-[11px]">
+        <thead><tr class="text-slate-500 border-b border-slate-200"><th class="text-left p-1.5">Comprador</th><th class="text-right p-1.5">Activas</th><th class="text-right p-1.5">Importe activas</th><th class="text-right p-1.5">Finalizadas</th><th class="text-right p-1.5">Importe finalizadas</th><th class="text-right p-1.5">Importe total</th></tr></thead>
+        <tbody>${rows.map(([b, e]) => `<tr class="border-b border-slate-100">
+          <td class="p-1.5 font-semibold text-slate-700 max-w-[140px] truncate" title="${finEsc(b)}">${finEsc(b)}</td>
+          <td class="p-1.5 text-right font-mono">${e.act}</td>
+          <td class="p-1.5 text-right font-mono text-indigo-700">USD ${fmt(e.usd)}<span class="block text-[9px] text-slate-400">$ ${fmt(e.ars)}</span></td>
+          <td class="p-1.5 text-right font-mono">${e.fin}</td>
+          <td class="p-1.5 text-right font-mono text-emerald-700">USD ${fmt(e.finUsd)}<span class="block text-[9px] text-slate-400">$ ${fmt(e.finArs)}</span></td>
+          <td class="p-1.5 text-right font-mono font-black text-slate-900">USD ${fmt(e.usd + e.finUsd)}<span class="block text-[9px] text-slate-400 font-normal">$ ${fmt(e.ars + e.finArs)}</span></td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr class="font-bold text-slate-900"><td class="p-1.5">Total</td><td class="p-1.5 text-right font-mono">${tot.act}</td><td class="p-1.5 text-right font-mono">USD ${fmt(tot.usd)}</td><td class="p-1.5 text-right font-mono">${tot.fin}</td><td class="p-1.5 text-right font-mono">USD ${fmt(tot.finUsd)}</td><td class="p-1.5 text-right font-mono">USD ${fmt(tot.usd + tot.finUsd)}<span class="block text-[9px] text-slate-400 font-normal">$ ${fmt(tot.ars + tot.finArs)}</span></td></tr></tfoot>
+      </table>` : '<p class="text-xs text-slate-400">Sin pedidos en el rango.</p>';
+    }
+
+    (function finBindV15() {
+      document.getElementById('finLoginForm')?.addEventListener('submit', e => { e.preventDefault(); finLogin(); });
+      document.getElementById('finAppUsersBody')?.addEventListener('click', async e => {
+        const save = e.target.closest('[data-au-save]');
+        const reset = e.target.closest('[data-au-reset]');
+        const i = Number((save || reset)?.dataset.auSave ?? (save || reset)?.dataset.auReset);
+        if (!save && !reset) return;
+        const u = window.finAppUsers[i];
+        const tr = e.target.closest('tr');
+        const data = {
+          usuario: u.usuario,
+          nombre: tr.querySelector('[data-au-k="nombre"]').value.trim(),
+          perfil: tr.querySelector('[data-au-k="perfil"]').value,
+          activo: tr.querySelector('[data-au-k="activo"]').checked
+        };
+        if (reset) {
+          const p = prompt(`Nueva contraseña para ${u.usuario} (mínimo 8 caracteres):`);
+          if (p === null) return;
+          if (p.length < 8) { showToast('La contraseña debe tener al menos 8 caracteres.'); return; }
+          data.password = p;
+        }
+        await finSaveAppUser(data, save || reset);
+      });
+      const stored = finStoredSession();
+      if (stored) finApplySession(stored); else finRenderSessionChrome();
+    })();
+
     (function finBindV14() {
       document.addEventListener('click', e => {
         const b = e.target.closest('[data-fin-reprog]');
