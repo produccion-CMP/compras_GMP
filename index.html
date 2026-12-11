@@ -119,6 +119,13 @@
     .fin-reprog-date{margin-left:5px;font-size:10px;color:#64748b;font-family:ui-monospace,monospace;}
     .fin-rate-meta{font-size:10px;color:#94a3b8;margin-left:4px;}
     .fin-rate-old{color:#fbbf24;}
+    .fin-proj th,.fin-proj td{padding:6px 8px;border-bottom:1px solid #f1f5f9;white-space:nowrap;}
+    .fin-proj thead th{color:#64748b;font-weight:700;border-bottom:1px solid #e2e8f0;}
+    .fin-proj tfoot td{font-weight:800;color:#0f172a;border-top:2px solid #e2e8f0;border-bottom:none;}
+    .fin-proj .fin-proj-cur{background:#eef2ff;}
+    .fin-proj .fin-proj-past{color:#94a3b8;}
+    .fin-seg-btn{padding:4px 10px;font-size:11px;font-weight:700;border-radius:8px;color:#64748b;}
+    .fin-seg-btn.fin-active{background:#fff;color:#4338ca;box-shadow:0 1px 3px rgba(15,23,42,.12);}
     .fin-perfil{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;}
     .fin-perfil-administrador{background:#312e81;color:#c7d2fe;}
     .fin-perfil-compras{background:#064e3b;color:#a7f3d0;}
@@ -706,6 +713,51 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pedidos presupuestados</p>
+          <div class="flex items-baseline space-x-2 mt-1">
+            <h3 class="text-2xl font-black text-indigo-700 font-mono" id="metricsPresupPct">0%</h3>
+            <span class="text-xs text-slate-500" id="metricsPresupCount">0 de 0 pedidos</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2"><div id="metricsPresupBar" class="h-full bg-indigo-600 rounded-full transition-all" style="width:0%"></div></div>
+          <span class="text-[10px] text-slate-400 block mt-1.5" id="metricsPresupSin">0 sin presupuesto</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Presupuestados vs comprados</p>
+          <div class="flex items-baseline space-x-2 mt-1">
+            <h3 class="text-2xl font-black text-emerald-600 font-mono" id="metricsConvPct">0%</h3>
+            <span class="text-xs text-slate-500" id="metricsConvCount">0 comprados de 0 presupuestados</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2"><div id="metricsConvBar" class="h-full bg-emerald-600 rounded-full transition-all" style="width:0%"></div></div>
+          <span class="text-[10px] text-slate-400 block mt-1.5" id="metricsConvImporte">USD 0 comprados de USD 0 presupuestados</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-2">
+          <div>
+            <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+              <span>Proyección de pagos por Unidad</span>
+            </h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Fecha de pago = fecha de aprobación + días de la condición de pago. <span id="finProjectionSummary" class="font-semibold text-slate-700"></span></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Período">
+              <button type="button" class="fin-seg-btn" data-proj-gran="mes" onclick="finSetProjection('gran','mes')">Mensual</button>
+              <button type="button" class="fin-seg-btn" data-proj-gran="semana" onclick="finSetProjection('gran','semana')">Semanal</button>
+            </div>
+            <div class="flex bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Moneda">
+              <button type="button" class="fin-seg-btn" data-proj-mon="usd" onclick="finSetProjection('moneda','usd')">USD</button>
+              <button type="button" class="fin-seg-btn" data-proj-mon="ars" onclick="finSetProjection('moneda','ars')">$ ARS</button>
+            </div>
+          </div>
+        </div>
+        <div id="finProjection"></div>
+        <p class="text-[10px] text-slate-400"><span id="finProjectionNotes"></span> Incluye PC aprobadas y compras finalizadas. Si la condición tiene varios vencimientos (por ej. 30, 60 y 90 días) el importe se reparte en partes iguales. La columna resaltada es el período actual.</p>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -900,7 +952,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h4 class="font-bold text-slate-900 text-sm">Condiciones de pago</h4>
-              <p class="text-slate-500 max-w-2xl mt-1">Opciones del desplegable <b>Condición de pago</b> en la tabla, la edición masiva y el formulario. El orden de esta lista es el orden del desplegable.</p>
+              <p class="text-slate-500 max-w-2xl mt-1">Opciones del desplegable <b>Condición de pago</b> en la tabla, la edición masiva y el formulario. El orden de esta lista es el orden del desplegable. <b>Días de pago</b>: plazo desde la aprobación (0 = contado; varios vencimientos separados por coma, ej. 30, 60, 90). Se usa para la proyección de pagos en Indicadores.</p>
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="finResetCondicionesDraft()" class="px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-50">Descartar cambios</button>
@@ -911,7 +963,7 @@
           <div class="overflow-x-auto border border-slate-200 rounded-2xl max-w-2xl">
             <table class="w-full text-left">
               <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide">
-                <tr><th class="p-2">Orden</th><th class="p-2">Opción</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
+                <tr><th class="p-2">Orden</th><th class="p-2">Opción</th><th class="p-2">Días de pago</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
               </thead>
               <tbody id="finCondBody"></tbody>
             </table>
@@ -1047,6 +1099,12 @@
                   <div>
                     <label class="block font-semibold text-slate-700 mb-1">Comprador Asignado</label>
                     <select id="adminInputComprador" class="w-full rounded-xl border border-slate-300 p-2 bg-white outline-none"><option value="">-- Sin comprador --</option></select>
+                  </div>
+
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1" for="adminInputFechaAprobacion">Fecha de aprobación</label>
+                    <input type="date" id="adminInputFechaAprobacion" class="w-full rounded-xl border border-slate-300 p-2 bg-white outline-none">
+                    <span class="text-[10px] text-slate-400">Se completa sola al aprobar. Corregila si hace falta.</span>
                   </div>
 
                   <div>
@@ -1286,6 +1344,7 @@
     <section><h3 class="font-bold">Organizar columnas</h3><p>Elegí un campo y movelo a izquierda/derecha desde el control sobre la tabla. El cambio afecta únicamente la vista de este navegador, no las columnas de Google Sheets. El número de PC permanece fijo.</p></section>
     <section><h3 class="font-bold">Edición y seguridad</h3><p>Ingresá al modo administrador con la contraseña habilitada por Apps Script. Seleccioná Editar en la PC. Prioridad admite Urgente, Alta o Intermedio; Comprador se elige de los activos. Guardar espera confirmación del servidor y vuelve a cargar la base.</p></section>
     <section><h3 class="font-bold">Usuarios y perfiles</h3><p>Para usar la app hay que ingresar con usuario y contraseña. Administrador: acceso total. Compras: puede cargar presupuestos (importe), plazo de reprogramación, observaciones y marcar la compra como finalizada. Solicitante: solo consulta la planilla, con filtros y rango de fechas (Período → Rango personalizado). Cada uno puede cambiar su contraseña desde su nombre en el encabezado. La sesión dura 6 horas desde la última actividad.</p></section>
+    <section><h3 class="font-bold">Presupuestos y proyección de pagos</h3><p>Indicadores muestra qué porcentaje de los pedidos tiene presupuesto y cuántos de los presupuestados ya se compraron (cantidad e importe). La proyección de pagos toma cada PC aprobada con presupuesto, le suma a su fecha de aprobación los días de su condición de pago y acumula los importes por Unidad, por mes o por semana, en USD o en $. La fecha de aprobación se registra sola cuando la PC pasa a Aprobado; las que ya estaban aprobadas quedaron con fecha 11/12/2026.</p></section>
     <section><h3 class="font-bold">Indicadores por rango de fechas</h3><p>En Indicadores y Métricas elegí un rango (mes en curso, últimos 30 o 90 días, año en curso o personalizado). Todas las métricas se calculan sobre las PC cuya fecha de pedido cae en ese rango, incluido el importe total por comprador (activas, finalizadas y total en USD y $).</p></section>
     <section><h3 class="font-bold">Estado de aprobación</h3><p>El Estado no viene de Finnegans: lo asigna un responsable. Toda PC nueva entra como Pendiente de Aprobación y luego puede pasar a Aprobado, En stand by o Rechazado. La lista se modifica en Panel de Gestión → Estados (agregar, quitar, renombrar, color, si habilita la compra y si exige semana). En stand by pide la semana yyyy-ss. La actividad de autorización de Finnegans se muestra solo como referencia.</p></section>
     <section><h3 class="font-bold">Edición rápida desde la tabla</h3><p>Con el modo edición habilitado podés cambiar en la misma fila: Prioridad, Comprador, Condición de pago y Estado (desplegables; las opciones de Condición de pago se administran en Panel de Gestión → Condiciones de pago); Reprogramación (clic en la celda: número + días, semanas o meses; calcula la fecha desde hoy y marca Vencida cuando pasa); Presupuesto USD o $ (clic en el importe: elegís moneda, importe y fecha; la otra moneda se calcula con el dólar oficial de esa fecha); Compras (casilla: la PC pasa a Compras Realizadas) y Observaciones (ícono de globo: pasá el mouse para leerla, clic para editarla). Cada cambio se registra en Historial PC.</p></section>
@@ -2161,6 +2220,8 @@
       }
 
       finRenderBuyerTotals(activeOrders, doneInRange);
+      finRenderBudgetKpis(activeOrders, doneInRange);
+      finRenderProjection();
     }
 
     function handleQuickEditClick(nroPC) {
@@ -2241,6 +2302,8 @@
         if (cp && ![...condSelect.options].some(o => o.value === cp)) { const opt = document.createElement('option'); opt.value = cp; opt.textContent = cp + ' (opción eliminada)'; condSelect.appendChild(opt); }
         condSelect.value = cp;
       }
+      const apInput = document.getElementById('adminInputFechaAprobacion');
+      if (apInput) { apInput.value = normalizeDateToYMD(pc.fechaAprobacion) || ''; apInput.max = finTodayYMD(); }
             document.getElementById('adminInputSemanaReprog').value = pc.semanaReprogramada || '';
 
       toggleAdminSemanaReprog();
@@ -2441,6 +2504,11 @@
       if (obsSave) pc.observaciones = obsSave.value.trim();
       const condSave = document.getElementById('adminInputCondicionPago');
       if (condSave) pc.condicionPago = condSave.value;
+      const apSave = document.getElementById('adminInputFechaAprobacion');
+      if (apSave) {
+        if (apSave.value && apSave.value > finTodayYMD()) { showToast('La fecha de aprobación no puede ser futura.'); return; }
+        pc.fechaAprobacion = apSave.value;
+      }
       
       const previousCompras = pc.compras;
       pc.compras = comprasNueva;
@@ -3547,6 +3615,7 @@
         if (result.status !== 'SUCCESS') throw new Error(result.message || 'Error de lectura.');
         if (Array.isArray(result.estadosConfig) && result.estadosConfig.length) window.finEstadosConfig = result.estadosConfig;
         if (Array.isArray(result.condicionesPago)) { window.finCondicionesPagoList = result.condicionesPago; finApplyCondicionesPago(); }
+        if (Array.isArray(result.condicionesPagoDetalle)) window.finCondicionesPagoDetalle = result.condicionesPagoDetalle;
         if (result.sesion && finSession()) {
           const cur = finSession();
           if (cur.perfil !== result.sesion.perfil || cur.nombre !== result.sesion.nombre) finApplySession(Object.assign({}, cur, result.sesion));
@@ -3658,6 +3727,7 @@
         "Presupuesto ($)": parseCurrencySafe(item.presupuestoARS) !== null ? Math.round(parseCurrencySafe(item.presupuestoARS)) : '',
         "Comprador": item.comprador,
         "Condición de pago": item.condicionPago || '',
+        "Fecha aprobación": finFmtYMD(normalizeDateToYMD(item.fechaAprobacion)),
         "Estado": item.estado,
         "Compras": finIsFinalized(item),
         "Reprogramacion": item.reprogPlazo ? `${item.reprogPlazo} (hasta ${finFmtYMD(normalizeDateToYMD(item.reprogHasta))})` : (finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No'),
@@ -3707,6 +3777,7 @@
       if(!window.isAdminAuthenticated)return;
       const original=window.masterPCData.find(o=>o.nroPC===pcId);if(!original)return;
       const changes={[field]:value};
+      const prevEstadoInline=original.estado;
       if(field==='estado' && finRequiereSemana(value)) {
         const w=prompt(`Semana de reprogramación obligatoria para "${value}" (yyyy-ss):`,original.semanaReprogramada||finIsoWeekFromYMD(finTodayYMD()));
         if(w===null){renderTable();return;}
@@ -3722,6 +3793,7 @@
         if(field==='estado'){
           original.semanaReprogramada=changes.semanaReprogramada||'';
           original.reprogramacion=finRequiereSemana(value)?value:'No';
+          if(finHabilitaCompra(value)&&!finHabilitaCompra(prevEstadoInline))original.fechaAprobacion=finTodayYMD();
           if(!finHabilitaCompra(value))original.compras=false;
         }
         cacheOrderComputedFields(original);
@@ -3736,7 +3808,7 @@
       const item=window.masterPCData.find(o=>o.nroPC===pcId); if(!item)return;
       window.finDetailPC=pcId;
       document.getElementById('finDetailTitle').textContent='Pedido '+pcId;
-      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Condición de pago',item.condicionPago],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.reprogPlazo?(item.reprogPlazo+' (hasta '+finFmtYMD(normalizeDateToYMD(item.reprogHasta))+')'):(item.semanaReprogramada||'No')],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
+      const fields=[['Semana',item.semana],['Fecha del pedido',item.fechaPedido],['Antigüedad',item._age===null||item._age===undefined?'':item._age+' días'],['Descripción',item.descripcion],['Unidad',item.unidad],['Responsable pedido',item.responsablePedido?(item.responsablePedido+(item.responsableOrigen?' ('+item.responsableOrigen+')':'')):''],['Usuario pedido',item.nombreUsuarioAlta],['Prioridad',item.prioridad],['Comprador',item.comprador],['Condición de pago',item.condicionPago],['Fecha de aprobación',finFmtYMD(normalizeDateToYMD(item.fechaAprobacion))],['Estado',item.estado],['Compras',item.compras?'Verdadero':'Falso'],['Reprogramación',item.reprogPlazo?(item.reprogPlazo+' (hasta '+finFmtYMD(normalizeDateToYMD(item.reprogHasta))+')'):(item.semanaReprogramada||'No')],['Presupuesto USD',item.presupuestoUSD],['Presupuesto ARS',item.presupuestoARS],['Fecha cotización',item.fechaCotizacion],['Cotización aplicada',item.cotizacionAplicada],['En reprogramación con',item.enReprogramacionCon],['Autorización Finnegans (referencia)',item.actividadAutorizacion],['Observaciones',item.observaciones]];
       document.getElementById('finDetailFields').innerHTML=fields.map(([k,v])=>'<div><strong>'+finEsc(k)+'</strong><span>'+finEsc(v==null||v===''?'—':v)+'</span></div>').join('');
       document.getElementById('finDetailEdit').textContent=window.isAdminAuthenticated?'Editar pedido':'Editar (requiere contraseña)';
       document.getElementById('finDetailOverlay').classList.add('fin-visible');
@@ -3991,6 +4063,7 @@
       const previous = { estado: item.estado, semanaReprogramada: item.semanaReprogramada, reprogramacion: item.reprogramacion, compras: item.compras };
       item.estado = estado;
       item.semanaReprogramada = changes.semanaReprogramada || '';
+      if (finHabilitaCompra(estado) && !finHabilitaCompra(previous.estado)) item.fechaAprobacion = finTodayYMD();
       item.reprogramacion = finRequiereSemana(estado) ? estado : 'No';
       if (!finHabilitaCompra(estado)) item.compras = false;
       cacheOrderComputedFields(item);
@@ -4541,7 +4614,7 @@
     function finRenderCondicionesEditor() {
       const body = document.getElementById('finCondBody');
       if (!body) return;
-      if (!Array.isArray(window.finCondDraft)) window.finCondDraft = finCondicionesPago().map(n => ({ nombre: n, nombreAnterior: n }));
+      if (!Array.isArray(window.finCondDraft)) { const dm = finCondDiasMap(); window.finCondDraft = finCondicionesPago().map(n => ({ nombre: n, nombreAnterior: n, dias: (dm[n.toLowerCase()] || []).join(', ') })); }
       const d = window.finCondDraft;
       const uso = finCondicionesUsage();
       const admin = window.isAdminAuthenticated;
@@ -4554,10 +4627,11 @@
             <button type="button" class="px-1.5 rounded hover:bg-slate-100" data-cond-move="1" data-idx="${i}" ${dis || (i === d.length - 1 ? 'disabled' : '')} aria-label="Bajar">▼</button>
           </td>
           <td class="p-2"><input type="text" maxlength="40" value="${finEsc(c.nombre)}" data-idx="${i}" data-cond-name class="w-full min-w-[200px] rounded-lg border border-slate-300 px-2 py-1" ${dis} aria-label="Condición de pago"></td>
+          <td class="p-2"><input type="text" maxlength="60" value="${finEsc(c.dias || '')}" data-idx="${i}" data-cond-dias placeholder="ej. 30 o 30, 60, 90" class="w-36 rounded-lg border border-slate-300 px-2 py-1 font-mono" ${dis} aria-label="Días de pago"></td>
           <td class="p-2 text-center font-mono ${n ? 'text-slate-800' : 'text-slate-400'}">${n}</td>
           <td class="p-2 text-center"><button type="button" data-cond-del="${i}" class="text-rose-600 hover:text-rose-800 disabled:text-slate-300" ${dis || (n ? 'disabled title="En uso: reasigná esas PC primero"' : '')} aria-label="Quitar condición">✕</button></td>
         </tr>`;
-      }).join('') : '<tr><td colspan="4" class="p-4 text-center text-slate-400">Sin opciones. Agregá al menos una.</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="p-4 text-center text-slate-400">Sin opciones. Agregá al menos una.</td></tr>';
       const save = document.getElementById('finSaveCondBtn');
       const add = document.getElementById('finAddCondBtn');
       if (save) save.disabled = !admin;
@@ -4566,7 +4640,7 @@
     function finAddCondicionRow() {
       if (!Array.isArray(window.finCondDraft)) finRenderCondicionesEditor();
       if (window.finCondDraft.length >= 30) return;
-      window.finCondDraft.push({ nombre: '', nombreAnterior: '' });
+      window.finCondDraft.push({ nombre: '', nombreAnterior: '', dias: '' });
       finRenderCondicionesEditor();
       const inputs = document.querySelectorAll('#finCondBody input[data-cond-name]');
       inputs[inputs.length - 1]?.focus();
@@ -4577,7 +4651,9 @@
     }
     async function finSaveCondiciones() {
       if (!window.isAdminAuthenticated) { showToast('Requiere acceso de edición.'); return; }
-      const draft = (window.finCondDraft || []).map(c => ({ nombre: String(c.nombre || '').replace(/\s+/g, ' ').trim(), nombreAnterior: c.nombreAnterior || '' })).filter(c => c.nombre);
+      const draft = (window.finCondDraft || []).map(c => ({ nombre: String(c.nombre || '').replace(/\s+/g, ' ').trim(), nombreAnterior: c.nombreAnterior || '', dias: finParseDiasTexto(c.dias) })).filter(c => c.nombre);
+      const malDias = draft.find(c => c.dias === null);
+      if (malDias) { showToast(`Días de pago no válidos en "${malDias.nombre}". Usá enteros de 0 a 365 separados por coma.`); return; }
       const names = draft.map(c => c.nombre.toLowerCase());
       if (new Set(names).size !== names.length) { showToast('Hay condiciones con el mismo nombre.'); return; }
       if (draft.some(c => /^[=+\-@]/.test(c.nombre))) { showToast('Un nombre no puede empezar con = + - @.'); return; }
@@ -4587,6 +4663,7 @@
         const r = await gasPost({ action: 'SAVE_CONDICIONES_PAGO', condiciones: draft }, true);
         if (r.status !== 'SUCCESS') throw new Error(r.message || 'Error');
         window.finCondicionesPagoList = r.condicionesPago;
+        if (Array.isArray(r.condicionesPagoDetalle)) window.finCondicionesPagoDetalle = r.condicionesPagoDetalle;
         window.finCondDraft = null;
         finApplyCondicionesPago();
         finRenderCondicionesEditor();
@@ -4603,6 +4680,8 @@
       body?.addEventListener('input', e => {
         const inp = e.target.closest('input[data-cond-name]');
         if (inp) window.finCondDraft[Number(inp.dataset.idx)].nombre = inp.value;
+        const dIn = e.target.closest('input[data-cond-dias]');
+        if (dIn) window.finCondDraft[Number(dIn.dataset.idx)].dias = dIn.value;
       });
       body?.addEventListener('click', e => {
         const mv = e.target.closest('[data-cond-move]');
@@ -4996,6 +5075,133 @@
       const stored = finStoredSession();
       if (stored) finApplySession(stored); else finRenderSessionChrome();
     })();
+
+    function finCondDiasMap() {
+      const map = {};
+      (window.finCondicionesPagoDetalle || []).forEach(c => { map[String(c.nombre).toLowerCase()] = Array.isArray(c.dias) ? c.dias : []; });
+      return map;
+    }
+    function finParseDiasTexto(txt) {
+      const t = String(txt || '').trim();
+      if (!t) return [];
+      const parts = t.split(/[^0-9]+/).filter(x => x !== '').map(Number);
+      return parts.every(n => Number.isInteger(n) && n >= 0 && n <= 365) ? parts.slice(0, 12) : null;
+    }
+    function finTieneBudget(o) { return (o._numUSD || 0) > 0 || (o._numARS || 0) > 0; }
+    function finAddDaysYMD(ymd, days) {
+      const d = new Date(ymd + 'T12:00:00Z');
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+    function finMonthLabel(key) {
+      const [y, m] = key.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('es-AR', { month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('.', '');
+    }
+    function finWeekRange(key) {
+      const m = /^(\d{4})-(\d{2})$/.exec(key);
+      if (!m) return '';
+      const jan4 = new Date(Date.UTC(+m[1], 0, 4));
+      const mon = new Date(jan4);
+      mon.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (+m[2] - 1) * 7);
+      const sun = new Date(mon);
+      sun.setUTCDate(mon.getUTCDate() + 6);
+      const f = d => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      return `${f(mon)}–${f(sun)}`;
+    }
+    function finProjectionState() {
+      if (!window.finProjState) window.finProjState = { gran: 'mes', moneda: 'usd' };
+      return window.finProjState;
+    }
+    function finSetProjection(k, v) {
+      finProjectionState()[k] = v;
+      finRenderProjection();
+    }
+    function finBuildProjection() {
+      const st = finProjectionState();
+      const dias = finCondDiasMap();
+      const out = { cells: {}, periods: new Set(), units: new Set(), excl: { sinCondicion: 0, sinDias: 0, sinFecha: 0, sinPresupuesto: 0 }, incluidas: 0 };
+      (window.masterPCData || []).forEach(o => {
+        if (!finHabilitaCompra(o.estado)) return;
+        if (!finTieneBudget(o)) { out.excl.sinPresupuesto++; return; }
+        const base = normalizeDateToYMD(o.fechaAprobacion) || '';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(base)) { out.excl.sinFecha++; return; }
+        const cond = String(o.condicionPago || '').trim();
+        if (!cond) { out.excl.sinCondicion++; return; }
+        const vencs = dias[cond.toLowerCase()];
+        if (!vencs || !vencs.length) { out.excl.sinDias++; return; }
+        const total = st.moneda === 'usd' ? (o._numUSD || 0) : (o._numARS || 0);
+        const parte = total / vencs.length;
+        const unit = (o.unidad || 'Sin asignar').trim();
+        out.incluidas++;
+        vencs.forEach(d => {
+          const pago = finAddDaysYMD(base, d);
+          const key = st.gran === 'mes' ? pago.slice(0, 7) : finIsoWeekFromYMD(pago);
+          out.periods.add(key);
+          out.units.add(unit);
+          const ck = unit + '\u0001' + key;
+          out.cells[ck] = (out.cells[ck] || 0) + parte;
+        });
+      });
+      return out;
+    }
+    function finRenderProjection() {
+      const box = document.getElementById('finProjection');
+      if (!box) return;
+      const st = finProjectionState();
+      document.querySelectorAll('[data-proj-gran]').forEach(b => b.classList.toggle('fin-active', b.dataset.projGran === st.gran));
+      document.querySelectorAll('[data-proj-mon]').forEach(b => b.classList.toggle('fin-active', b.dataset.projMon === st.moneda));
+      const p = finBuildProjection();
+      const periods = [...p.periods].sort();
+      const units = [...p.units];
+      const cur = st.gran === 'mes' ? finTodayYMD().slice(0, 7) : finIsoWeekFromYMD(finTodayYMD());
+      const fmt = n => (n ? Math.round(n).toLocaleString('es-AR') : '—');
+      const unitTot = u => periods.reduce((s, k) => s + (p.cells[u + '\u0001' + k] || 0), 0);
+      units.sort((a, b) => unitTot(b) - unitTot(a));
+      const colTot = k => units.reduce((s, u) => s + (p.cells[u + '\u0001' + k] || 0), 0);
+      const grand = units.reduce((s, u) => s + unitTot(u), 0);
+      const pref = st.moneda === 'usd' ? 'USD ' : '$ ';
+      const head = k => st.gran === 'mes'
+        ? `<span class="block">${finMonthLabel(k)}</span>`
+        : `<span class="block">${k}</span><span class="block text-[9px] font-normal text-slate-400">${finWeekRange(k)}</span>`;
+      const e = p.excl;
+      const notas = [
+        e.sinCondicion ? `${e.sinCondicion} sin condición de pago` : '',
+        e.sinDias ? `${e.sinDias} con condición sin días definidos` : '',
+        e.sinPresupuesto ? `${e.sinPresupuesto} sin presupuesto` : '',
+        e.sinFecha ? `${e.sinFecha} sin fecha de aprobación` : ''
+      ].filter(Boolean);
+      const resumen = document.getElementById('finProjectionSummary');
+      if (resumen) resumen.textContent = `${p.incluidas} PC aprobadas incluidas · total proyectado ${pref}${Math.round(grand).toLocaleString('es-AR')}`;
+      box.innerHTML = !periods.length
+        ? '<p class="text-xs text-slate-400 py-4">Todavía no hay PC aprobadas con presupuesto y condición de pago para proyectar.</p>'
+        : `<div class="overflow-x-auto"><table class="fin-proj w-full text-[11px]">
+            <thead><tr><th class="text-left sticky left-0 bg-white z-[1]">Unidad</th>${periods.map(k => `<th class="text-right ${k === cur ? 'fin-proj-cur' : (k < cur ? 'fin-proj-past' : '')}">${head(k)}</th>`).join('')}<th class="text-right">Total</th></tr></thead>
+            <tbody>${units.map(u => `<tr><td class="font-semibold text-slate-700 sticky left-0 bg-white z-[1] max-w-[160px] truncate" title="${finEsc(u)}">${finEsc(u)}</td>${periods.map(k => `<td class="text-right font-mono ${k === cur ? 'fin-proj-cur' : (k < cur ? 'fin-proj-past' : '')}">${fmt(p.cells[u + '\u0001' + k])}</td>`).join('')}<td class="text-right font-mono font-bold text-slate-900">${fmt(unitTot(u))}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td class="sticky left-0 bg-white z-[1]">Total ${st.moneda === 'usd' ? 'USD' : '$'}</td>${periods.map(k => `<td class="text-right font-mono ${k === cur ? 'fin-proj-cur' : ''}">${fmt(colTot(k))}</td>`).join('')}<td class="text-right font-mono">${fmt(grand)}</td></tr></tfoot>
+          </table></div>`;
+      const nota = document.getElementById('finProjectionNotes');
+      if (nota) nota.textContent = notas.length ? `No proyectadas: ${notas.join(' · ')}.` : '';
+    }
+    function finRenderBudgetKpis(activeInRange, doneInRange) {
+      const todos = activeInRange.concat(doneInRange);
+      const pres = todos.filter(finTieneBudget);
+      const comp = doneInRange.filter(finTieneBudget);
+      const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
+      const sumUSD = arr => arr.reduce((s, o) => s + (o._numUSD || 0), 0);
+      const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      const setBar = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, v) + '%'; };
+      const p1 = pct(pres.length, todos.length);
+      setEl('metricsPresupPct', `${p1.toLocaleString('es-AR')}%`);
+      setEl('metricsPresupCount', `${pres.length} de ${todos.length} pedidos`);
+      setEl('metricsPresupSin', `${todos.length - pres.length} sin presupuesto`);
+      setBar('metricsPresupBar', p1);
+      const p2 = pct(comp.length, pres.length);
+      const uPres = sumUSD(pres), uComp = sumUSD(comp);
+      setEl('metricsConvPct', `${p2.toLocaleString('es-AR')}%`);
+      setEl('metricsConvCount', `${comp.length} comprados de ${pres.length} presupuestados`);
+      setEl('metricsConvImporte', `USD ${Math.round(uComp).toLocaleString('es-AR')} comprados de USD ${Math.round(uPres).toLocaleString('es-AR')} presupuestados (${pct(uComp, uPres).toLocaleString('es-AR')}%)`);
+      setBar('metricsConvBar', p2);
+    }
 
     (function finBindV14() {
       document.addEventListener('click', e => {
