@@ -124,6 +124,9 @@
     .fin-proj tfoot td{font-weight:800;color:#0f172a;border-top:2px solid #e2e8f0;border-bottom:none;}
     .fin-proj .fin-proj-cur{background:#eef2ff;}
     .fin-proj .fin-proj-past{color:#94a3b8;}
+    .fin-proj .fin-proj-group td{background:#f8fafc;border-top:1px solid #e2e8f0;}
+    .fin-proj .fin-proj-group td.sticky{background:#f8fafc;}
+    .fin-proj .fin-proj-sub td{font-size:10.5px;}
     .fin-seg-btn{padding:4px 10px;font-size:11px;font-weight:700;border-radius:8px;color:#64748b;}
     .fin-seg-btn.fin-active{background:#fff;color:#4338ca;box-shadow:0 1px 3px rgba(15,23,42,.12);}
     .fin-perfil{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;}
@@ -254,10 +257,10 @@
             <span id="badgeActiveItems" class="bg-indigo-800 text-indigo-100 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
           </button>
 
-          <!-- Pestaña 2: Compras Realizadas (Finalizadas) -->
+          <!-- Pestaña 2: Compras Finalizadas -->
           <button id="navTabCompleted" onclick="switchMainTab('completed')" class="px-3 py-1.5 rounded-lg font-medium flex items-center space-x-2 text-slate-300 hover:text-white hover:bg-slate-800 transition">
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <span>Compras Realizadas (Finalizadas)</span>
+            <span>Compras Finalizadas</span>
             <span id="badgeCompletedItems" class="bg-emerald-900 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
           </button>
 
@@ -563,9 +566,9 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Compras Realizadas</p>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider" id="kpiCompletedLabel">Compras Realizadas</p>
             <h3 class="text-2xl font-black text-emerald-600" id="kpiCompletedCount">0</h3>
-            <span class="text-xs text-slate-400">Verificadas y finalizadas</span>
+            <span class="text-xs text-slate-400" id="kpiCompletedSub">Verificadas y finalizadas</span>
           </div>
           <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -574,7 +577,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Ejecutado (USD)</p>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider" id="kpiCompletedUSDLabel">Total Ejecutado (USD)</p>
             <h3 class="text-2xl font-black text-indigo-600 font-mono" id="kpiCompletedUSD">$ 0,00 USD</h3>
             <span class="text-xs text-slate-400">Presupuesto finalizado</span>
           </div>
@@ -585,7 +588,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Ejecutado (ARS)</p>
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider" id="kpiCompletedARSLabel">Total Ejecutado (ARS)</p>
             <h3 class="text-2xl font-black text-emerald-700 font-mono" id="kpiCompletedARS">≈ $ 0 ARS</h3>
             <span class="text-xs text-slate-400">Cotizaciones históricas</span>
           </div>
@@ -600,10 +603,14 @@
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </span>
-          <input type="text" id="filterSearchCompleted" oninput="renderCompletedTable()" placeholder="Buscar compra finalizada por Nro de PC, descripción..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+          <input type="text" id="filterSearchCompleted" oninput="renderCompletedTable()" placeholder="Buscar por Nro de PC, descripción..." class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
         </div>
-        <div class="text-[11px] text-slate-400">
-          <span>Órdenes con verificación de compra cumplida.</span>
+        <div class="flex items-center gap-3">
+          <div class="flex bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Ver compras">
+            <button type="button" class="fin-seg-btn fin-active" data-comp-mode="realizadas" onclick="finSetCompletedMode('realizadas')">✓ Realizadas <span id="compModeCntReal" class="ml-1 font-mono text-[10px] opacity-70">0</span></button>
+            <button type="button" class="fin-seg-btn" data-comp-mode="rechazadas" onclick="finSetCompletedMode('rechazadas')">✕ Rechazadas <span id="compModeCntRech" class="ml-1 font-mono text-[10px] opacity-70">0</span></button>
+          </div>
+          <span id="completedHint" class="text-[11px] text-slate-400 hidden md:inline">Órdenes con verificación de compra cumplida.</span>
         </div>
       </div>
 
@@ -632,6 +639,23 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="finRejectModal" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="finRejectTitle">
+      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+        <div class="px-5 py-4 border-b border-rose-100 bg-rose-50 flex items-start gap-3">
+          <span class="w-9 h-9 shrink-0 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-black">!</span>
+          <div>
+            <h3 id="finRejectTitle" class="font-bold text-slate-900 text-sm">¿Seguro que querés rechazar?</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">Pasará al estado <b id="finRejectEstado">Rechazado</b> y se moverá a <b>Compras Finalizadas → Rechazadas</b>.</p>
+          </div>
+        </div>
+        <div id="finRejectBody" class="px-5 py-4 max-h-[55vh] overflow-y-auto"></div>
+        <div class="px-5 py-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" id="finRejectCancel" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Cancelar</button>
+          <button type="button" id="finRejectOk" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Sí, rechazar</button>
         </div>
       </div>
     </div>
@@ -713,7 +737,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pedidos presupuestados</p>
           <div class="flex items-baseline space-x-2 mt-1">
@@ -724,13 +748,25 @@
           <span class="text-[10px] text-slate-400 block mt-1.5" id="metricsPresupSin">0 sin presupuesto</span>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Presupuestados vs comprados</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Presupuestados vs comprados</p>
+            <select id="metricsConvBuyer" onchange="renderMetricsDashboard()" aria-label="Comprador" class="px-1.5 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] max-w-[150px]"><option value="">Global (todos)</option></select>
+          </div>
           <div class="flex items-baseline space-x-2 mt-1">
             <h3 class="text-2xl font-black text-emerald-600 font-mono" id="metricsConvPct">0%</h3>
             <span class="text-xs text-slate-500" id="metricsConvCount">0 comprados de 0 presupuestados</span>
           </div>
           <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2"><div id="metricsConvBar" class="h-full bg-emerald-600 rounded-full transition-all" style="width:0%"></div></div>
           <span class="text-[10px] text-slate-400 block mt-1.5" id="metricsConvImporte">USD 0 comprados de USD 0 presupuestados</span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Compras rechazadas</p>
+          <div class="flex items-baseline space-x-2 mt-1">
+            <h3 class="text-2xl font-black text-rose-600 font-mono" id="metricsRejCount">0</h3>
+            <span class="text-xs text-slate-500" id="metricsRejPct">0% de los pedidos del rango</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2"><div id="metricsRejBar" class="h-full bg-rose-500 rounded-full transition-all" style="width:0%"></div></div>
+          <span class="text-[10px] text-slate-400 block mt-1.5" id="metricsRejUSD">USD 0 presupuestados rechazados</span>
         </div>
       </div>
 
@@ -739,11 +775,16 @@
           <div>
             <h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2">
               <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
-              <span>Proyección de pagos por Unidad</span>
+              <span>Proyección de pagos</span>
             </h4>
             <p class="text-[11px] text-slate-500 mt-0.5">Fecha de pago = fecha de aprobación + días de la condición de pago. <span id="finProjectionSummary" class="font-semibold text-slate-700"></span></p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Desagregar por">
+              <button type="button" class="fin-seg-btn" data-proj-dim="unidad" onclick="finSetProjection('dim','unidad')">Unidad</button>
+              <button type="button" class="fin-seg-btn" data-proj-dim="empresa" onclick="finSetProjection('dim','empresa')">Empresa</button>
+              <button type="button" class="fin-seg-btn" data-proj-dim="empresa_unidad" onclick="finSetProjection('dim','empresa_unidad')">Empresa › Unidad</button>
+            </div>
             <div class="flex bg-slate-100 rounded-lg p-0.5" role="group" aria-label="Período">
               <button type="button" class="fin-seg-btn" data-proj-gran="mes" onclick="finSetProjection('gran','mes')">Mensual</button>
               <button type="button" class="fin-seg-btn" data-proj-gran="semana" onclick="finSetProjection('gran','semana')">Semanal</button>
@@ -754,8 +795,19 @@
             </div>
           </div>
         </div>
+        <div class="flex flex-wrap items-end gap-2 text-[11px]">
+          <label class="flex flex-col gap-0.5"><span class="font-semibold text-slate-500">Desde</span><select id="finProjFrom" onchange="finSetProjection('from', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs max-w-[300px]"></select></label>
+          <label class="flex flex-col gap-0.5"><span class="font-semibold text-slate-500">Hasta</span><select id="finProjTo" onchange="finSetProjection('to', this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs max-w-[300px]"></select></label>
+          <div class="flex gap-1">
+            <button type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-600" onclick="finProjectionQuick('actual')">Período actual</button>
+            <button type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-600" onclick="finProjectionQuick('prox3')">Actual + 2</button>
+            <button type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-600" onclick="finProjectionQuick('hist')">Histórico</button>
+            <button type="button" class="px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-600" onclick="finProjectionQuick('todo')">Todo</button>
+          </div>
+          <span id="finProjFirst" class="text-slate-400 ml-auto"></span>
+        </div>
         <div id="finProjection"></div>
-        <p class="text-[10px] text-slate-400"><span id="finProjectionNotes"></span> Incluye PC aprobadas y compras finalizadas. Si la condición tiene varios vencimientos (por ej. 30, 60 y 90 días) el importe se reparte en partes iguales. La columna resaltada es el período actual.</p>
+        <p class="text-[10px] text-slate-400"><span id="finProjectionNotes"></span> Incluye PC aprobadas y compras finalizadas. Si la condición tiene varios vencimientos (por ej. 30, 60 y 90 días) el importe se reparte en partes iguales. La columna resaltada es el período actual; las grises son pagos ya vencidos (histórico desde el primer dato registrado). Para elegir un único mes o semana, poné el mismo período en Desde y Hasta.</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -919,7 +971,7 @@
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
             <table class="w-full text-left">
               <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide">
-                <tr><th class="p-2">Orden</th><th class="p-2">Nombre</th><th class="p-2">Color</th><th class="p-2 text-center">Por defecto</th><th class="p-2 text-center">Habilita compra</th><th class="p-2 text-center">Exige semana</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
+                <tr><th class="p-2">Orden</th><th class="p-2">Nombre</th><th class="p-2">Color</th><th class="p-2 text-center">Por defecto</th><th class="p-2 text-center">Habilita compra</th><th class="p-2 text-center">Exige semana</th><th class="p-2 text-center" title="Pide confirmación y mueve la PC a Compras Finalizadas → Rechazadas">Rechaza</th><th class="p-2 text-center">PC</th><th class="p-2 text-center">Quitar</th></tr>
               </thead>
               <tbody id="finEstadosBody"></tbody>
             </table>
@@ -1802,7 +1854,7 @@
 
       let filtered = window.masterPCData.filter(item => {
         // Excluir órdenes finalizadas (Compras = true) de la vista activa de Programación PC
-        if (finIsFinalized(item)) return false;
+        if (finIsClosed(item)) return false;
 
         if (!item._searchBlob) cacheOrderComputedFields(item);
 
@@ -1942,7 +1994,7 @@
       }
       applyFinColumns();
 
-      const activeCount = window.masterPCData.filter(i => !finIsFinalized(i)).length;
+      const activeCount = window.masterPCData.filter(i => !finIsClosed(i)).length;
       const completedCount = window.masterPCData.length - activeCount;
 
       const summaryText = window.pageSize >= 999999 
@@ -1999,8 +2051,17 @@
       if (!tbody) return;
 
       const search = (document.getElementById('filterSearchCompleted')?.value || '').toLowerCase();
+      const modoRech = finCompletedMode() === 'rechazadas';
+      const nReal = window.masterPCData.filter(finIsFinalized).length;
+      const nRech = window.masterPCData.filter(i => finIsRejected(i) && !finIsFinalized(i)).length;
+      document.querySelectorAll('[data-comp-mode]').forEach(btn => btn.classList.toggle('fin-active', btn.dataset.compMode === finCompletedMode()));
+      const setCnt = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
+      setCnt('compModeCntReal', nReal);
+      setCnt('compModeCntRech', nRech);
+      const lblMap = { kpiCompletedLabel: modoRech ? 'Compras Rechazadas' : 'Compras Realizadas', kpiCompletedSub: modoRech ? 'Rechazadas por estado' : 'Verificadas y finalizadas', kpiCompletedUSDLabel: modoRech ? 'Presupuesto rechazado (USD)' : 'Total Ejecutado (USD)', kpiCompletedARSLabel: modoRech ? 'Presupuesto rechazado (ARS)' : 'Total Ejecutado (ARS)', completedHint: modoRech ? 'PC rechazadas. Un Administrador puede reabrirlas.' : 'Órdenes con verificación de compra cumplida.' };
+      Object.entries(lblMap).forEach(([id, t]) => { const el = document.getElementById(id); if (el) el.textContent = t; });
       const completedOrders = window.masterPCData.filter(item => {
-        if (!finIsFinalized(item)) return false;
+        if (modoRech ? !(finIsRejected(item) && !finIsFinalized(item)) : !finIsFinalized(item)) return false;
         if (!search) return true;
         if (!item._searchBlob) cacheOrderComputedFields(item);
         return item._searchBlob.includes(search);
@@ -2022,7 +2083,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="12" class="p-8 text-center text-slate-400">
-              No hay compras finalizadas con el filtro aplicado.
+              ${modoRech ? 'No hay compras rechazadas con el filtro aplicado.' : 'No hay compras finalizadas con el filtro aplicado.'}
             </td>
           </tr>`;
         return;
@@ -2042,23 +2103,24 @@
           <td class="p-2.5 whitespace-nowrap text-right font-mono font-black text-emerald-700">${item._formattedARS}</td>
           <td class="p-2.5 whitespace-nowrap font-medium text-slate-700">${item.comprador || '-'}</td>
           <td class="p-2.5 whitespace-nowrap text-center">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Finalizada</span>
+            ${modoRech ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">✕ Rechazada</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Finalizada</span>'}
           </td>
           <td class="p-2.5 whitespace-nowrap">
             ${finEstadoBadge(item.estado)}
           </td>
           <td class="p-2.5 whitespace-nowrap text-center">
-            <button onclick="handleQuickEditClick('${item.nroPC}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition mx-auto">
+            ${modoRech && window.isAdminAuthenticated ? `<button onclick="finReabrirPC('${item.nroPC}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition mx-auto">Reabrir</button>` : `<button onclick="handleQuickEditClick('${item.nroPC}')" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition mx-auto">
               ${window.isAdminAuthenticated ? 'Editar' : 'Editar 🔒'}
-            </button>
+            </button>`}
           </td>
         </tr>
       `).join('');
     }
 
     function renderMetricsDashboard() {
-      const activeOrders = window.masterPCData.filter(i => !finIsFinalized(i) && finMetricsInRange(i));
+      const activeOrders = window.masterPCData.filter(i => !finIsClosed(i) && finMetricsInRange(i));
       const doneInRange = window.masterPCData.filter(i => finIsFinalized(i) && finMetricsInRange(i));
+      const rejectedInRange = window.masterPCData.filter(i => finIsRejected(i) && !finIsFinalized(i) && finMetricsInRange(i));
       const totalActive = activeOrders.length;
       const rangeLabel = document.getElementById('metricsRangeLabel');
       if (rangeLabel) rangeLabel.textContent = finMetricsRangeLabel();
@@ -2220,7 +2282,7 @@
       }
 
       finRenderBuyerTotals(activeOrders, doneInRange);
-      finRenderBudgetKpis(activeOrders, doneInRange);
+      finRenderBudgetKpis(activeOrders, doneInRange, rejectedInRange);
       finRenderProjection();
     }
 
@@ -2289,7 +2351,7 @@
       const buyerSelect = document.getElementById('adminInputComprador');
       buyerSelect.innerHTML = '<option value="">-- Sin comprador --</option>';
       window.compradoresActivos.forEach(name => { const opt = document.createElement('option'); opt.value = name; opt.textContent = name; buyerSelect.appendChild(opt); });
-      if (pc.comprador && !window.compradoresActivos.some(n => n.toLowerCase() === pc.comprador.toLowerCase())) { const opt = document.createElement('option'); opt.value = pc.comprador; opt.textContent = pc.comprador + ' (no activo: seleccionar otro)'; opt.disabled = true; buyerSelect.appendChild(opt); }
+      if (pc.comprador && !window.compradoresActivos.some(n => n.toLowerCase() === pc.comprador.toLowerCase())) { const opt = document.createElement('option'); opt.value = pc.comprador; opt.textContent = pc.comprador + ' (inactivo · se conserva)'; buyerSelect.appendChild(opt); }
       buyerSelect.value = pc.comprador || '';
       document.getElementById('adminInputEstado').value = finNormEstado(pc.estado);
       document.getElementById('adminInputCompras').checked = (pc.compras === true || pc.compras === 'TRUE' || pc.compras === 'true');
@@ -2492,8 +2554,9 @@
         if (+match[2] > maxWeek) { showToast('Esa semana ISO no existe en el año indicado.'); return; }
       }
       if (comprasNueva && !finHabilitaCompra(estadoNuevo)) { showToast('La compra solo puede finalizarse con un estado que la habilite (por ejemplo Aprobado).'); return; }
+      if (finEsRechazo(estadoNuevo) && !finEsRechazo(pc.estado) && !(await finConfirmRechazo([pc], estadoNuevo))) return;
       const buyerChoice = document.getElementById('adminInputComprador')?.value || '';
-      if (buyerChoice && !window.compradoresActivos.some(n => n.toLowerCase() === buyerChoice.toLowerCase())) { showToast('El comprador debe estar activo en la hoja Comprador.'); return; }
+      if (buyerChoice && buyerChoice.toLowerCase() !== String(pc.comprador || '').toLowerCase() && !window.compradoresActivos.some(n => n.toLowerCase() === buyerChoice.toLowerCase())) { showToast('El comprador debe estar activo en la hoja Comprador.'); return; }
       pc.enReprogramacionCon = document.getElementById('adminInputEnReprogramacionCon')?.value.trim() || '';
       pc.prioridad = document.getElementById('adminInputPrioridad')?.value || '';
       const respInputSave = document.getElementById('adminInputResponsable');
@@ -3730,6 +3793,8 @@
         "Fecha aprobación": finFmtYMD(normalizeDateToYMD(item.fechaAprobacion)),
         "Estado": item.estado,
         "Compras": finIsFinalized(item),
+        "Rechazada": finIsRejected(item) && !finIsFinalized(item),
+        "Empresa": item.empresa || '',
         "Reprogramacion": item.reprogPlazo ? `${item.reprogPlazo} (hasta ${finFmtYMD(normalizeDateToYMD(item.reprogHasta))})` : (finRequiereSemana(item.estado) && item.semanaReprogramada ? `${item.estado} (${item.semanaReprogramada})` : 'No'),
         "Observaciones": item.observaciones || ''
       }));
@@ -3770,14 +3835,20 @@
       if(field==='estado') choices=finEstados().map(e=>e.nombre);
       if(field==='comprador') choices=['',...(window.compradoresActivos||[])];
       if(field==='condicionPago') choices=['',...finCondicionesPago()];
-      if(!choices.includes(String(item[field]||'')) && item[field]) choices.unshift(String(item[field]));
-      return '<select class="fin-inline" aria-label="'+finEsc(field)+'" data-fin-field="'+field+'" data-fin-pc="'+encodeURIComponent(item.nroPC)+'">'+choices.map(v=>'<option value="'+finEsc(v)+'" '+(v===String(item[field]||'')?'selected':'')+'>'+finEsc(v||'Sin asignar')+'</option>').join('')+'</select>';
+      const actualSel=String(item[field]||'');
+      const huerfano=!!actualSel && !choices.includes(actualSel);
+      if(huerfano) choices.unshift(actualSel);
+      const etiqueta=v=>finEsc(v||'Sin asignar')+(huerfano&&v===actualSel&&field==='comprador'?' (inactivo)':'');
+      return '<select class="fin-inline" aria-label="'+finEsc(field)+'" data-fin-field="'+field+'" data-fin-pc="'+encodeURIComponent(item.nroPC)+'">'+choices.map(v=>'<option value="'+finEsc(v)+'" '+(v===actualSel?'selected':'')+(huerfano&&v===actualSel&&field==='comprador'?' disabled':'')+'>'+etiqueta(v)+'</option>').join('')+'</select>';
     }
     async function finUpdateInline(pcId,field,value,el) {
       if(!window.isAdminAuthenticated)return;
       const original=window.masterPCData.find(o=>o.nroPC===pcId);if(!original)return;
       const changes={[field]:value};
       const prevEstadoInline=original.estado;
+      if(field==='estado' && finEsRechazo(value) && !finEsRechazo(prevEstadoInline)) {
+        if(!(await finConfirmRechazo([original],value))){renderTable();return;}
+      }
       if(field==='estado' && finRequiereSemana(value)) {
         const w=prompt(`Semana de reprogramación obligatoria para "${value}" (yyyy-ss):`,original.semanaReprogramada||finIsoWeekFromYMD(finTodayYMD()));
         if(w===null){renderTable();return;}
@@ -3966,7 +4037,10 @@
       if (resp) changes.responsablePedido = resp;
       if (!Object.keys(changes).length) { showToast('Elegí al menos un cambio para aplicar.'); return; }
       const resumen = Object.entries(changes).map(([k, v]) => `${k}: ${v === '' ? '(vacío)' : v}`).join('\n');
-      if (!confirm(`Aplicar a ${pcs.length} PC:\n\n${resumen}`)) return;
+      if (changes.estado && finEsRechazo(changes.estado)) {
+        const objetivo = pcs.map(id => window.masterPCData.find(o => o.nroPC === id)).filter(Boolean);
+        if (!(await finConfirmRechazo(objetivo, changes.estado))) return;
+      } else if (!confirm(`Aplicar a ${pcs.length} PC:\n\n${resumen}`)) return;
       const btn = document.getElementById('finBulkApply');
       btn.disabled = true;
       try {
@@ -4053,6 +4127,7 @@
     async function finMoveKanban(pc, estado) {
       const item = (window.masterPCData || []).find(o => o.nroPC === pc);
       if (!item || item.estado === estado) return;
+      if (finEsRechazo(estado) && !(await finConfirmRechazo([item], estado))) { finRefreshViews(); return; }
       const changes = { estado };
       if (finRequiereSemana(estado)) {
         const w = prompt(`Semana de reprogramación para ${pc} (${estado}, yyyy-ss):`, item.semanaReprogramada || finIsoWeekFromYMD(finTodayYMD()));
@@ -4477,6 +4552,7 @@
           <td class="p-2 text-center"><input type="radio" name="finEstDefault" data-idx="${i}" data-k="porDefecto" ${e.porDefecto ? 'checked' : ''} ${dis} aria-label="Estado por defecto"></td>
           <td class="p-2 text-center"><input type="checkbox" data-idx="${i}" data-k="habilitaCompra" ${e.habilitaCompra ? 'checked' : ''} ${dis} aria-label="Habilita compra"></td>
           <td class="p-2 text-center"><input type="checkbox" data-idx="${i}" data-k="requiereSemana" ${e.requiereSemana ? 'checked' : ''} ${dis} aria-label="Exige semana"></td>
+          <td class="p-2 text-center"><input type="checkbox" data-idx="${i}" data-k="rechaza" ${e.rechaza ? 'checked' : ''} ${dis} aria-label="Rechaza"></td>
           <td class="p-2 text-center font-mono ${n ? 'text-slate-800' : 'text-slate-400'}">${n}</td>
           <td class="p-2 text-center"><button type="button" data-est-del="${i}" class="text-rose-600 hover:text-rose-800 disabled:text-slate-300" ${dis || (n ? 'disabled title="En uso: reasigná esas PC primero"' : '')} aria-label="Quitar estado">✕</button></td>
         </tr>`;
@@ -4489,7 +4565,7 @@
     function finAddEstadoRow() {
       if (!Array.isArray(window.finEstadosDraft)) finRenderEstadosEditor();
       if (window.finEstadosDraft.length >= 12) return;
-      window.finEstadosDraft.push({ nombre: 'Nuevo estado', color: 'sky', porDefecto: false, habilitaCompra: false, requiereSemana: false, nombreAnterior: '' });
+      window.finEstadosDraft.push({ nombre: 'Nuevo estado', color: 'sky', porDefecto: false, habilitaCompra: false, requiereSemana: false, rechaza: false, nombreAnterior: '' });
       finRenderEstadosEditor();
       const inputs = document.querySelectorAll('#finEstadosBody input[data-k="nombre"]');
       inputs[inputs.length - 1]?.select();
@@ -4507,6 +4583,9 @@
       const def = draft.find(e => e.porDefecto);
       if (!def) { showToast('Elegí el estado por defecto para las PC nuevas.'); return; }
       if (def.habilitaCompra) { showToast('El estado por defecto no puede habilitar la compra.'); return; }
+      if (def.rechaza) { showToast('El estado por defecto no puede ser de rechazo.'); return; }
+      const malR = window.finEstadosDraft.find(x => x.rechaza && x.habilitaCompra);
+      if (malR) { showToast(`"${malR.nombre}" no puede rechazar y habilitar la compra a la vez.`); return; }
       if (!draft.some(e => e.habilitaCompra)) { showToast('Al menos un estado debe habilitar la compra.'); return; }
       const btn = document.getElementById('finSaveEstadosBtn');
       if (btn) btn.disabled = true;
@@ -4544,7 +4623,7 @@
           const d = window.finEstadosDraft[Number(ed.dataset.idx)];
           const k = ed.dataset.k;
           if (k === 'porDefecto') window.finEstadosDraft.forEach((x, i) => { x.porDefecto = i === Number(ed.dataset.idx); });
-          else if (k === 'habilitaCompra' || k === 'requiereSemana') d[k] = ed.checked;
+          else if (k === 'habilitaCompra' || k === 'requiereSemana' || k === 'rechaza') d[k] = ed.checked;
           else d[k] = ed.value;
           finRenderEstadosEditor();
         }
@@ -5108,18 +5187,127 @@
       const f = d => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
       return `${f(mon)}–${f(sun)}`;
     }
+    function finEsRechazo(e) { return !!(finEstadoCfg(e) || {}).rechaza; }
+    function finIsRejected(item) { return finEsRechazo(item.estado); }
+    function finIsClosed(item) { return finIsFinalized(item) || finIsRejected(item); }
+    function finEstadoRechazoDefault() { return (finEstados().find(e => e.rechaza) || {}).nombre || ''; }
+
+    function finConfirmRechazo(items, estado) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('finRejectModal');
+        const body = document.getElementById('finRejectBody');
+        if (!modal || !body) { resolve(confirm(`¿Rechazar ${items.length} PC?`)); return; }
+        const fmtUSD = o => (o._numUSD ? `USD ${Math.round(o._numUSD).toLocaleString('es-AR')}` : '—');
+        if (items.length === 1) {
+          const o = items[0];
+          const rows = [
+            ['Nro de PC', o.nroPC], ['Fecha del pedido', o._displayDate || o.fechaPedido], ['Descripción', o.descripcion],
+            ['Unidad', o.unidad], ['Empresa', o.empresa], ['Usuario pedido', o.nombreUsuarioAlta], ['Responsable', o.responsablePedido],
+            ['Estado actual', o.estado], ['Prioridad', o.prioridad], ['Comprador', o.comprador], ['Condición de pago', o.condicionPago],
+            ['Presupuesto', o._numUSD || o._numARS ? `${o._formattedUSD} · ${o._formattedARS}` : 'Sin presupuesto'], ['Observaciones', o.observaciones]
+          ].filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '');
+          body.innerHTML = `<dl class="grid grid-cols-[130px_1fr] gap-x-3 gap-y-1.5 text-xs">${rows.map(([k, v]) => `<dt class="text-slate-500 font-semibold">${finEsc(k)}</dt><dd class="text-slate-800 ${k === 'Descripción' ? 'font-semibold' : ''}">${finEsc(v)}</dd>`).join('')}</dl>`;
+        } else {
+          const tot = items.reduce((s, o) => s + (o._numUSD || 0), 0);
+          body.innerHTML = `<p class="text-xs text-slate-600 mb-2">${items.length} PC · presupuesto total USD ${Math.round(tot).toLocaleString('es-AR')}</p>
+            <ul class="text-xs divide-y divide-slate-100 max-h-60 overflow-y-auto border border-slate-200 rounded-xl">${items.slice(0, 50).map(o => `<li class="px-3 py-1.5 flex gap-3"><b class="font-mono text-slate-800 whitespace-nowrap">${finEsc(o.nroPC)}</b><span class="text-slate-600 truncate">${finEsc(o.descripcion)}</span><span class="ml-auto font-mono text-slate-500 whitespace-nowrap">${fmtUSD(o)}</span></li>`).join('')}${items.length > 50 ? `<li class="px-3 py-1.5 text-slate-400">y ${items.length - 50} más…</li>` : ''}</ul>`;
+        }
+        document.getElementById('finRejectTitle').textContent = items.length === 1 ? `¿Seguro que querés rechazar ${items[0].nroPC}?` : `¿Seguro que querés rechazar ${items.length} PC?`;
+        document.getElementById('finRejectEstado').textContent = estado;
+        const ok = document.getElementById('finRejectOk');
+        const cancel = document.getElementById('finRejectCancel');
+        const close = val => {
+          modal.classList.add('hidden');
+          ok.onclick = null; cancel.onclick = null; modal.onkeydown = null;
+          resolve(val);
+        };
+        ok.onclick = () => close(true);
+        cancel.onclick = () => close(false);
+        modal.onkeydown = e => { if (e.key === 'Escape') close(false); };
+        modal.classList.remove('hidden');
+        setTimeout(() => cancel.focus(), 30);
+      });
+    }
+
+    function finCompletedMode() { return window.finCompletedModeValue === 'rechazadas' ? 'rechazadas' : 'realizadas'; }
+    function finSetCompletedMode(mode) {
+      window.finCompletedModeValue = mode === 'rechazadas' ? 'rechazadas' : 'realizadas';
+      renderCompletedTable();
+    }
+    async function finReabrirPC(pcId) {
+      if (!window.isAdminAuthenticated) { finDenyPanel(); return; }
+      const def = finEstadoDefault();
+      if (!confirm(`¿Reabrir ${pcId}? Vuelve a Programación PC (Activas) con estado "${def}".`)) return;
+      try {
+        const r = await finPostBulk([pcId], { estado: def }, 'Edición en tabla');
+        const item = window.masterPCData.find(o => o.nroPC === pcId);
+        if (item) { item.estado = def; cacheOrderComputedFields(item); }
+        finRefreshViews();
+        showToast(r.message || `${pcId} reabierta.`);
+        syncWithGoogleSheets(true);
+      } catch (e) { showToast('No se pudo reabrir: ' + e.message); }
+    }
+
+    function finMonthKeys(a, b) {
+      const out = [];
+      let [y, m] = a.split('-').map(Number);
+      const [y2, m2] = b.split('-').map(Number);
+      while (y < y2 || (y === y2 && m <= m2)) { out.push(`${y}-${String(m).padStart(2, '0')}`); m++; if (m > 12) { m = 1; y++; } if (out.length > 600) break; }
+      return out;
+    }
+    function finWeekMonday(key) {
+      const m = /^(\d{4})-(\d{2})$/.exec(key);
+      const jan4 = new Date(Date.UTC(+m[1], 0, 4));
+      const mon = new Date(jan4);
+      mon.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (+m[2] - 1) * 7);
+      return mon;
+    }
+    function finWeekKeys(a, b) {
+      const out = [];
+      const d = finWeekMonday(a);
+      const end = finWeekMonday(b).getTime();
+      while (d.getTime() <= end && out.length < 600) { out.push(finIsoWeekFromYMD(d.toISOString().slice(0, 10))); d.setUTCDate(d.getUTCDate() + 7); }
+      return out;
+    }
+    function finWeekMonths(key) {
+      const mon = finWeekMonday(key);
+      const sun = new Date(mon); sun.setUTCDate(mon.getUTCDate() + 6);
+      const f = d => d.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).replace('.', '');
+      return f(mon) === f(sun) ? f(mon) : `${f(mon)}–${f(sun)}`;
+    }
+    function finPeriodLabel(gran, key, long) {
+      if (gran === 'mes') return finMonthLabel(key);
+      const [y, w] = key.split('-');
+      return long ? `Sem ${w} · ${y} — ${finWeekRange(key)} (${finWeekMonths(key)})` : `Sem ${w}/${y.slice(2)}`;
+    }
     function finProjectionState() {
-      if (!window.finProjState) window.finProjState = { gran: 'mes', moneda: 'usd' };
+      if (!window.finProjState) window.finProjState = { gran: 'mes', moneda: 'usd', dim: 'unidad', from: '', to: '' };
       return window.finProjState;
     }
     function finSetProjection(k, v) {
-      finProjectionState()[k] = v;
+      const st = finProjectionState();
+      st[k] = v;
+      if (k === 'gran') { st.from = ''; st.to = ''; }
+      if (k === 'from' && st.to && v > st.to) st.to = v;
+      if (k === 'to' && st.from && v < st.from) st.from = v;
+      finRenderProjection();
+    }
+    function finProjectionQuick(kind) {
+      const st = finProjectionState();
+      const all = window.finProjAllPeriods || [];
+      if (!all.length) return;
+      const cur = st.gran === 'mes' ? finTodayYMD().slice(0, 7) : finIsoWeekFromYMD(finTodayYMD());
+      const clampIdx = k => { const i = all.indexOf(k); if (i >= 0) return i; return k < all[0] ? 0 : all.length - 1; };
+      if (kind === 'todo') { st.from = all[0]; st.to = all[all.length - 1]; }
+      if (kind === 'actual') { const i = clampIdx(cur); st.from = all[i]; st.to = all[i]; }
+      if (kind === 'prox3') { const i = clampIdx(cur); st.from = all[i]; st.to = all[Math.min(all.length - 1, i + 2)]; }
+      if (kind === 'hist') { const i = clampIdx(cur); st.from = all[0]; st.to = all[Math.max(0, all[i] > cur ? i - 1 : i)]; }
       finRenderProjection();
     }
     function finBuildProjection() {
       const st = finProjectionState();
       const dias = finCondDiasMap();
-      const out = { cells: {}, periods: new Set(), units: new Set(), excl: { sinCondicion: 0, sinDias: 0, sinFecha: 0, sinPresupuesto: 0 }, incluidas: 0 };
+      const out = { entries: [], excl: { sinCondicion: 0, sinDias: 0, sinFecha: 0, sinPresupuesto: 0 }, incluidas: 0 };
       (window.masterPCData || []).forEach(o => {
         if (!finHabilitaCompra(o.estado)) return;
         if (!finTieneBudget(o)) { out.excl.sinPresupuesto++; return; }
@@ -5130,16 +5318,15 @@
         const vencs = dias[cond.toLowerCase()];
         if (!vencs || !vencs.length) { out.excl.sinDias++; return; }
         const total = st.moneda === 'usd' ? (o._numUSD || 0) : (o._numARS || 0);
-        const parte = total / vencs.length;
-        const unit = (o.unidad || 'Sin asignar').trim();
         out.incluidas++;
         vencs.forEach(d => {
           const pago = finAddDaysYMD(base, d);
-          const key = st.gran === 'mes' ? pago.slice(0, 7) : finIsoWeekFromYMD(pago);
-          out.periods.add(key);
-          out.units.add(unit);
-          const ck = unit + '\u0001' + key;
-          out.cells[ck] = (out.cells[ck] || 0) + parte;
+          out.entries.push({
+            key: st.gran === 'mes' ? pago.slice(0, 7) : finIsoWeekFromYMD(pago),
+            unidad: (o.unidad || 'Sin asignar').trim(),
+            empresa: (o.empresa || 'Sin empresa').trim(),
+            monto: total / vencs.length
+          });
         });
       });
       return out;
@@ -5150,19 +5337,66 @@
       const st = finProjectionState();
       document.querySelectorAll('[data-proj-gran]').forEach(b => b.classList.toggle('fin-active', b.dataset.projGran === st.gran));
       document.querySelectorAll('[data-proj-mon]').forEach(b => b.classList.toggle('fin-active', b.dataset.projMon === st.moneda));
+      document.querySelectorAll('[data-proj-dim]').forEach(b => b.classList.toggle('fin-active', b.dataset.projDim === st.dim));
       const p = finBuildProjection();
-      const periods = [...p.periods].sort();
-      const units = [...p.units];
+      const keys = [...new Set(p.entries.map(e => e.key))].sort();
+      const all = !keys.length ? [] : (st.gran === 'mes' ? finMonthKeys(keys[0], keys[keys.length - 1]) : finWeekKeys(keys[0], keys[keys.length - 1]));
+      window.finProjAllPeriods = all;
+      if (!all.includes(st.from)) st.from = all[0] || '';
+      if (!all.includes(st.to)) st.to = all[all.length - 1] || '';
+      const fill = (id, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = all.map(k => `<option value="${k}">${finEsc(finPeriodLabel(st.gran, k, true))}</option>`).join('');
+        el.value = val;
+        el.disabled = !all.length;
+      };
+      fill('finProjFrom', st.from);
+      fill('finProjTo', st.to);
+      const periods = all.filter(k => k >= st.from && k <= st.to);
       const cur = st.gran === 'mes' ? finTodayYMD().slice(0, 7) : finIsoWeekFromYMD(finTodayYMD());
+      const sel = p.entries.filter(e => e.key >= st.from && e.key <= st.to);
+      const rowKey = e => st.dim === 'empresa' ? e.empresa : (st.dim === 'empresa_unidad' ? e.empresa + '\u0002' + e.unidad : e.unidad);
+      const cells = {};
+      sel.forEach(e => { const k = rowKey(e) + '\u0001' + e.key; cells[k] = (cells[k] || 0) + e.monto; });
+      const rowIds = [...new Set(sel.map(rowKey))];
+      const rowTot = r => periods.reduce((s, k) => s + (cells[r + '\u0001' + k] || 0), 0);
+      const colTot = (k, rows) => rows.reduce((s, r) => s + (cells[r + '\u0001' + k] || 0), 0);
+      const grand = rowIds.reduce((s, r) => s + rowTot(r), 0);
       const fmt = n => (n ? Math.round(n).toLocaleString('es-AR') : '—');
-      const unitTot = u => periods.reduce((s, k) => s + (p.cells[u + '\u0001' + k] || 0), 0);
-      units.sort((a, b) => unitTot(b) - unitTot(a));
-      const colTot = k => units.reduce((s, u) => s + (p.cells[u + '\u0001' + k] || 0), 0);
-      const grand = units.reduce((s, u) => s + unitTot(u), 0);
       const pref = st.moneda === 'usd' ? 'USD ' : '$ ';
+      const cls = k => k === cur ? 'fin-proj-cur' : (k < cur ? 'fin-proj-past' : '');
       const head = k => st.gran === 'mes'
         ? `<span class="block">${finMonthLabel(k)}</span>`
-        : `<span class="block">${k}</span><span class="block text-[9px] font-normal text-slate-400">${finWeekRange(k)}</span>`;
+        : `<span class="block">Sem ${k.split('-')[1]}/${k.slice(2, 4)}</span><span class="block text-[9px] font-normal text-slate-400">${finWeekRange(k)} · ${finWeekMonths(k)}</span>`;
+      const dimLabel = { unidad: 'Unidad', empresa: 'Empresa', empresa_unidad: 'Empresa / Unidad' }[st.dim];
+      const rowHtml = (label, r, sub) => `<tr class="${sub ? 'fin-proj-sub' : ''}"><td class="sticky left-0 bg-white z-[1] max-w-[220px] truncate ${sub ? 'pl-6 text-slate-600' : 'font-semibold text-slate-700'}" title="${finEsc(label)}">${finEsc(label)}</td>${periods.map(k => `<td class="text-right font-mono ${cls(k)}">${fmt(cells[r + '\u0001' + k])}</td>`).join('')}<td class="text-right font-mono font-bold text-slate-900">${fmt(rowTot(r))}</td></tr>`;
+      let bodyHtml = '';
+      if (st.dim === 'empresa_unidad') {
+        const empresas = [...new Set(rowIds.map(r => r.split('\u0002')[0]))];
+        const empTot = emp => rowIds.filter(r => r.startsWith(emp + '\u0002')).reduce((s, r) => s + rowTot(r), 0);
+        empresas.sort((a, b) => empTot(b) - empTot(a));
+        bodyHtml = empresas.map(emp => {
+          const subs = rowIds.filter(r => r.startsWith(emp + '\u0002')).sort((a, b) => rowTot(b) - rowTot(a));
+          return `<tr class="fin-proj-group"><td class="sticky left-0 z-[1] font-bold text-slate-900" title="${finEsc(emp)}">${finEsc(emp)}</td>${periods.map(k => `<td class="text-right font-mono font-bold ${cls(k)}">${fmt(colTot(k, subs))}</td>`).join('')}<td class="text-right font-mono font-black">${fmt(empTot(emp))}</td></tr>` + subs.map(r => rowHtml(r.split('\u0002')[1], r, true)).join('');
+        }).join('');
+      } else {
+        rowIds.sort((a, b) => rowTot(b) - rowTot(a));
+        bodyHtml = rowIds.map(r => rowHtml(r, r, false)).join('');
+      }
+      const resumen = document.getElementById('finProjectionSummary');
+      if (resumen) resumen.textContent = `${p.incluidas} PC aprobadas · ${periods.length} período${periods.length === 1 ? '' : 's'} (${periods.length ? finPeriodLabel(st.gran, periods[0]) + (periods.length > 1 ? ' a ' + finPeriodLabel(st.gran, periods[periods.length - 1]) : '') : '—'}) · total ${pref}${Math.round(grand).toLocaleString('es-AR')}`;
+      const hint = document.getElementById('finProjFirst');
+      if (hint) hint.textContent = all.length ? `Datos desde ${finPeriodLabel(st.gran, all[0], st.gran === 'semana')}` : '';
+      box.innerHTML = !all.length
+        ? '<p class="text-xs text-slate-400 py-4">Todavía no hay PC aprobadas con presupuesto y condición de pago para proyectar.</p>'
+        : !rowIds.length
+          ? '<p class="text-xs text-slate-400 py-4">Sin pagos en el período seleccionado.</p>'
+          : `<div class="overflow-x-auto"><table class="fin-proj w-full text-[11px]">
+              <thead><tr><th class="text-left sticky left-0 bg-white z-[1]">${dimLabel}</th>${periods.map(k => `<th class="text-right ${cls(k)}">${head(k)}</th>`).join('')}<th class="text-right">Total</th></tr></thead>
+              <tbody>${bodyHtml}</tbody>
+              <tfoot><tr><td class="sticky left-0 bg-white z-[1]">Total ${st.moneda === 'usd' ? 'USD' : '$'}</td>${periods.map(k => `<td class="text-right font-mono ${k === cur ? 'fin-proj-cur' : ''}">${fmt(colTot(k, rowIds))}</td>`).join('')}<td class="text-right font-mono">${fmt(grand)}</td></tr></tfoot>
+            </table></div>`;
       const e = p.excl;
       const notas = [
         e.sinCondicion ? `${e.sinCondicion} sin condición de pago` : '',
@@ -5170,22 +5404,14 @@
         e.sinPresupuesto ? `${e.sinPresupuesto} sin presupuesto` : '',
         e.sinFecha ? `${e.sinFecha} sin fecha de aprobación` : ''
       ].filter(Boolean);
-      const resumen = document.getElementById('finProjectionSummary');
-      if (resumen) resumen.textContent = `${p.incluidas} PC aprobadas incluidas · total proyectado ${pref}${Math.round(grand).toLocaleString('es-AR')}`;
-      box.innerHTML = !periods.length
-        ? '<p class="text-xs text-slate-400 py-4">Todavía no hay PC aprobadas con presupuesto y condición de pago para proyectar.</p>'
-        : `<div class="overflow-x-auto"><table class="fin-proj w-full text-[11px]">
-            <thead><tr><th class="text-left sticky left-0 bg-white z-[1]">Unidad</th>${periods.map(k => `<th class="text-right ${k === cur ? 'fin-proj-cur' : (k < cur ? 'fin-proj-past' : '')}">${head(k)}</th>`).join('')}<th class="text-right">Total</th></tr></thead>
-            <tbody>${units.map(u => `<tr><td class="font-semibold text-slate-700 sticky left-0 bg-white z-[1] max-w-[160px] truncate" title="${finEsc(u)}">${finEsc(u)}</td>${periods.map(k => `<td class="text-right font-mono ${k === cur ? 'fin-proj-cur' : (k < cur ? 'fin-proj-past' : '')}">${fmt(p.cells[u + '\u0001' + k])}</td>`).join('')}<td class="text-right font-mono font-bold text-slate-900">${fmt(unitTot(u))}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td class="sticky left-0 bg-white z-[1]">Total ${st.moneda === 'usd' ? 'USD' : '$'}</td>${periods.map(k => `<td class="text-right font-mono ${k === cur ? 'fin-proj-cur' : ''}">${fmt(colTot(k))}</td>`).join('')}<td class="text-right font-mono">${fmt(grand)}</td></tr></tfoot>
-          </table></div>`;
       const nota = document.getElementById('finProjectionNotes');
       if (nota) nota.textContent = notas.length ? `No proyectadas: ${notas.join(' · ')}.` : '';
     }
-    function finRenderBudgetKpis(activeInRange, doneInRange) {
-      const todos = activeInRange.concat(doneInRange);
+
+    function finRenderBudgetKpis(activeInRange, doneInRange, rejectedInRange) {
+      const rej = rejectedInRange || [];
+      const todos = activeInRange.concat(doneInRange, rej);
       const pres = todos.filter(finTieneBudget);
-      const comp = doneInRange.filter(finTieneBudget);
       const pct = (a, b) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
       const sumUSD = arr => arr.reduce((s, o) => s + (o._numUSD || 0), 0);
       const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
@@ -5195,12 +5421,30 @@
       setEl('metricsPresupCount', `${pres.length} de ${todos.length} pedidos`);
       setEl('metricsPresupSin', `${todos.length - pres.length} sin presupuesto`);
       setBar('metricsPresupBar', p1);
-      const p2 = pct(comp.length, pres.length);
-      const uPres = sumUSD(pres), uComp = sumUSD(comp);
+
+      const sel = document.getElementById('metricsConvBuyer');
+      const buyers = [...new Set(todos.filter(finTieneBudget).map(o => (o.comprador || 'Sin comprador').trim()))].sort((a, b) => a.localeCompare(b, 'es'));
+      if (sel) {
+        const cur = sel.value || '';
+        sel.innerHTML = '<option value="">Global (todos)</option>' + buyers.map(b => `<option value="${finEsc(b)}">${finEsc(b)}</option>`).join('');
+        sel.value = buyers.includes(cur) ? cur : '';
+      }
+      const buyer = sel ? sel.value : '';
+      const ofBuyer = o => !buyer || (o.comprador || 'Sin comprador').trim() === buyer;
+      const presB = pres.filter(ofBuyer);
+      const compB = doneInRange.filter(o => finTieneBudget(o) && ofBuyer(o));
+      const p2 = pct(compB.length, presB.length);
+      const uPres = sumUSD(presB), uComp = sumUSD(compB);
       setEl('metricsConvPct', `${p2.toLocaleString('es-AR')}%`);
-      setEl('metricsConvCount', `${comp.length} comprados de ${pres.length} presupuestados`);
+      setEl('metricsConvCount', `${compB.length} comprados de ${presB.length} presupuestados${buyer ? ' · ' + buyer : ''}`);
       setEl('metricsConvImporte', `USD ${Math.round(uComp).toLocaleString('es-AR')} comprados de USD ${Math.round(uPres).toLocaleString('es-AR')} presupuestados (${pct(uComp, uPres).toLocaleString('es-AR')}%)`);
       setBar('metricsConvBar', p2);
+
+      const pr = pct(rej.length, todos.length);
+      setEl('metricsRejCount', String(rej.length));
+      setEl('metricsRejPct', `${pr.toLocaleString('es-AR')}% de los pedidos del rango`);
+      setEl('metricsRejUSD', `USD ${Math.round(sumUSD(rej)).toLocaleString('es-AR')} presupuestados rechazados`);
+      setBar('metricsRejBar', pr);
     }
 
     (function finBindV14() {
