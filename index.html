@@ -739,7 +739,10 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pedidos presupuestados</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pedidos presupuestados</p>
+            <select id="metricsPresupBuyer" onchange="renderMetricsDashboard()" aria-label="Comprador" class="px-1.5 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] max-w-[150px]"><option value="">Global (todos)</option></select>
+          </div>
           <div class="flex items-baseline space-x-2 mt-1">
             <h3 class="text-2xl font-black text-indigo-700 font-mono" id="metricsPresupPct">0%</h3>
             <span class="text-xs text-slate-500" id="metricsPresupCount">0 de 0 pedidos</span>
@@ -5416,10 +5419,21 @@
       const sumUSD = arr => arr.reduce((s, o) => s + (o._numUSD || 0), 0);
       const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       const setBar = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, v) + '%'; };
-      const p1 = pct(pres.length, todos.length);
+      const buyerOf = o => (o.comprador || 'Sin comprador').trim();
+      const selP = document.getElementById('metricsPresupBuyer');
+      const buyersAll = [...new Set(todos.map(buyerOf))].sort((a, b) => a === 'Sin comprador' ? 1 : b === 'Sin comprador' ? -1 : a.localeCompare(b, 'es'));
+      if (selP) {
+        const curP = selP.value || '';
+        selP.innerHTML = '<option value="">Global (todos)</option>' + buyersAll.map(b => `<option value="${finEsc(b)}">${finEsc(b)}</option>`).join('');
+        selP.value = buyersAll.includes(curP) ? curP : '';
+      }
+      const buyerP = selP ? selP.value : '';
+      const todosB = buyerP ? todos.filter(o => buyerOf(o) === buyerP) : todos;
+      const presPB = todosB.filter(finTieneBudget);
+      const p1 = pct(presPB.length, todosB.length);
       setEl('metricsPresupPct', `${p1.toLocaleString('es-AR')}%`);
-      setEl('metricsPresupCount', `${pres.length} de ${todos.length} pedidos`);
-      setEl('metricsPresupSin', `${todos.length - pres.length} sin presupuesto`);
+      setEl('metricsPresupCount', `${presPB.length} de ${todosB.length} pedidos${buyerP ? ' · ' + buyerP : ''}`);
+      setEl('metricsPresupSin', `${todosB.length - presPB.length} sin presupuesto${buyerP ? ` · ${pct(todosB.length, todos.length).toLocaleString('es-AR')}% de los pedidos del rango` : ''}`);
       setBar('metricsPresupBar', p1);
 
       const sel = document.getElementById('metricsConvBuyer');
